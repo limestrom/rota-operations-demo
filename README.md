@@ -1,28 +1,29 @@
-# Rota: Tour Operations Desk
+# Rota · v123 bağımsız geliştirici paketi
 
-A standalone portfolio demo using entirely fictional tour schedules. It models the handoff from group planning to guide briefing without connecting to the private operations site.
+**Güncel Rota’nın ekranları ve sunucu tarafı, kurgusal verilerle ve bağımsız çalışma ortamıyla.**
 
-## Try it
+[**v123 kaynak ve hazır çalışma paketi (ZIP)**](rota-v123-bagimsiz.zip) · [Geliştirici rehberi](PROJECT-GUIDE.md) · [Herkese açık portföy önizlemesi](https://limestrom.github.io/rota-portfolio-demo/)
 
-Download or clone this repository and open `index.html` in a browser. No login, build step, server, package install, or external connection is needed.
+![Bağımsız v123 operasyon kokpiti, yalnızca DEMO kayıtları](rota-v123-kokpit.jpg)
 
-1. Search for `Kapadokya` or filter by `Kontrol gerekli` (needs review).
-2. Select `DEMO-102` to see the missing restaurant and overlapping guide assignment. Select `DEMO-103` for a ready-to-use example.
-3. Download the guide briefing as a UTF-8, semicolon-delimited CSV, or select `Yazdır / PDF` to print the selected group only.
+## Hangi dosyayı kullanmalıyım?
 
-## Design decisions
+- **`rota-v123-bagimsiz.zip`**: Asıl geliştirici paketi. Düzenlenebilir kaynak dosyaları, hazır uygulama çıktısı, yerel sunucu, SQLite şeması, Cloudflare Worker ve D1 örneği içindedir.
+- **`rota-v123-demo-source.zip`**: Eski bağlantıları bozmamak için tutulan, aynı temiz paketin kopyası.
+- Bu deponun kökündeki `index.html` ve küçük JavaScript dosyaları, eski bağımsız portföy önizlemesidir. **Güncel tam kaynak için ZIP’i kullan.**
 
-- One shared fixture drives the board, counts, group details and exports.
-- A group is ready when required briefing fields are present and its named guide and vehicle do not overlap another group. Dates are inclusive, so same-date handovers are deliberately flagged for manual review. Counts reflect the visible filter; conflicts always check the whole fixture.
-- Drafts can be exported without hiding their warnings. The demo does not send messages or allocate resources.
-- No actual customers, company documents, private URLs, Google Sheets connections, logos or production source code are included.
+## Kendi bilgisayarında aç
 
-Run the model checks with `node model.test.cjs`.
+ZIP’i çıkar, Node.js 24 ile içindeki klasörde `npm start` çalıştır ve `http://127.0.0.1:4173` adresini aç. Yerel veritabanı ilk açılışta oluşur. Kaynağı düzenledikten sonra `npm run setup` ve `npm run build` ile yeniden derle.
 
-## December 28 update
+Claude Code, Codex veya başka bir editörle devam etmek için ona **ZIP’in açılmış klasörünü** ver ve önce `PROJECT-GUIDE.md` ile `README.md` dosyalarını okumasını söyle. Bir sohbet geçmişine, hesap erişimine ya da yapay zekâ API anahtarına ihtiyaç yok.
 
-This standalone demo now mirrors Rota’s main navigation and shows sample dashboards, regional visits with a day filter and balloon/Chios toggles, arrival/departure transfers, vehicle overlaps, and restaurant/hotel contract tables. All added records, flight references, and prices are fictional.
+| Bölge Girişi · örnek kayıtlar | Ayarlar · veri yönetimi ve görünüm |
+| --- | --- |
+| [![Bağımsız v123 Bölge Girişi](rota-v123-bolge.jpg)](rota-v123-bolge.jpg) | [![Bağımsız v123 Ayarlar](rota-v123-ayarlar.jpg)](rota-v123-ayarlar.jpg) |
 
-In **Ayarlar → Görünüm**, choose a light or dark theme and switch the main navigation and selected dashboard labels between Turkish, English, Spanish, Portuguese, Japanese, Simplified Chinese, French, and German. Preferences stay in the browser. Group and briefing data are not translated. The original local filter, guide CSV, and print flow are unchanged.
+## İçerik ve güvenlik
 
-The demo is not a deployment of the live Rota site. Live imports, backups, account permissions, and company records are intentionally excluded.
+Paket; anasayfa, gruplar, bölge ve opsiyonel turlar, transferler, araç operasyonu, kontratlar, belgeler ve ayar modüllerinin kaynaklarını içerir. Örnek senaryolar, gerçek müşteriye veya şirkete bağlı olmayan `DEMO` grupları ve uydurma işletmeler kullanır.
+
+Canlı Sheets eşitlemesi ve kurumsal hesap bağlantıları dışarıda tutuldu. Paket kişisel hesap bilgisi, platform oturumu, veri tabanı dökümü veya üretim parolası içermez. İnternette yayınlamak için hesabına özel yapılandırmayı ZIP içindeki README üzerinden kur; sırları depoya yazma.
