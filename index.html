@@ -1,16 +1,18 @@
 <!doctype html>
 <html lang="tr">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Kurgusal verilerle çalışan tur operasyon portföyü."><title>Rota | Operasyon Masası</title><link rel="stylesheet" href="style.css"><script defer src="model.js"></script><script defer src="app.js"></script></head>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Kurgusal verilerle çalışan tur operasyon portföyü."><title>Rota | Operasyon Masası</title><link rel="stylesheet" href="style.css"><script defer src="model.js"></script><script defer src="app.js"></script><script defer src="demo-languages.js"></script><script defer src="demo-workspace.js"></script></head>
 <body>
 <header class="mast"><div class="wrap brand"><span class="logo" aria-hidden="true">R</span><b>ROTA</b><span class="demo">Kurgusal veri · Portföy demosu</span></div></header>
 <main class="wrap">
+<nav class="workspace-nav" aria-label="Ana menü"><a href="#home" data-panel="home" data-copy="Anasayfa">Anasayfa</a><a href="#groups" data-panel="groups" data-copy="Gruplar" data-copy="Gruplar">Gruplar</a><a href="#regions" data-panel="regions" data-copy="Bölge Girişi">Bölge Girişi</a><a href="#transfers" data-panel="transfers" data-copy="Transferler">Transferler</a><a href="#fleet" data-panel="fleet" data-copy="Araç">Araç</a><a href="#contracts" data-panel="contracts" data-copy="Kontratlar">Kontratlar</a><a href="#settings" data-panel="settings" data-copy="Ayarlar">Ayarlar</a></nav>
+<div id="demoViews"></div>
 <section class="hero"><div><p class="eyebrow">TUR OPERASYONU</p><h1>Operasyon masası</h1><p>Grubu seç, eksikleri gör ve rehber dosyasını tek yerden hazırla.</p></div><div class="month"><span>ÖRNEK PROGRAM</span><b>Şubat 2027</b></div></section>
 <section class="metrics" aria-label="Program özeti">
 <div><span>Görünen grup</span><strong id="groupCount">0</strong></div><div><span>Toplam misafir</span><strong id="paxCount">0</strong></div><div><span>Dosyası hazır</span><strong id="readyCount">0</strong></div><div><span>Kontrol gereken</span><strong id="reviewCount">0</strong></div>
 </section>
-<div class="board">
+<div class="board" id="demoGroups">
 <section class="panel group-panel" aria-labelledby="groupsTitle"><div class="panel-title"><h2 id="groupsTitle">Gruplar</h2><small>Örnek liste</small></div>
-<form class="filters" role="search"><label>Grup, rota veya rehber <input id="search" type="search" placeholder="Örn. Kapadokya"></label><label>Dosya durumu <select id="status"><option value="">Tümü</option><option value="ready">Hazır</option><option value="review">Kontrol gerekli</option></select></label></form>
+<form class="filters" role="search"><label>Grup, rota veya rehber <input id="search" type="search" placeholder="Örn. Kapadokya"></label><label>Dosya durumu <select id="status"><option value="" data-copy="Tümü">Tümü</option><option value="ready" data-copy="Hazır">Hazır</option><option value="review">Kontrol gerekli</option></select></label></form>
 <div id="groups" class="groups"></div></section>
 <section class="panel detail-panel" aria-labelledby="detailTitle"><div class="panel-title"><h2 id="detailTitle">Rehber dosyası</h2><small>Grup detayı</small></div><div id="detail"></div></section>
 </div>

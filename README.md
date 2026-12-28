@@ -18,3 +18,11 @@ Download or clone this repository and open `index.html` in a browser. No login, 
 - No actual customers, company documents, private URLs, Google Sheets connections, logos or production source code are included.
 
 Run the model checks with `node model.test.cjs`.
+
+## December 28 update
+
+This standalone demo now mirrors Rota’s main navigation and shows sample dashboards, regional visits with a day filter and balloon/Chios toggles, arrival/departure transfers, vehicle overlaps, and restaurant/hotel contract tables. All added records, flight references, and prices are fictional.
+
+In **Ayarlar → Görünüm**, choose a light or dark theme and switch the main navigation and selected dashboard labels between Turkish, English, Spanish, Portuguese, Japanese, Simplified Chinese, French, and German. Preferences stay in the browser. Group and briefing data are not translated. The original local filter, guide CSV, and print flow are unchanged.
+
+The demo is not a deployment of the live Rota site. Live imports, backups, account permissions, and company records are intentionally excluded.
