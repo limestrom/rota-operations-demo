@@ -41,6 +41,7 @@ async function financeRequest(request,env,url,user,identity){
     }else if(action==='settlement'){
       const e=state.entries.find(r=>r.id===input.entryId&&!r.voided);
       if(!e||e.stage!=='actual')return problem('Yalnız gerçekleşen kayda tahsilat/ödeme işlenebilir.');
+      if(await env.DB.get("SELECT 1 AS ok FROM rota_acc_invoices WHERE entry_id = ? AND status <> 'cancelled'",[e.id]))return problem('Bu kalem faturaya bağlandı. Ödemeyi Muhasebe ekranından işle.',409);
       const money=finValidMoney({currency:e.currency,minor:input.minor}),date=docDate(input.date),source=gxText(input.source,160);
       if(!money||!date||!source||money.minor>e.minor-finSettled(e,state))return problem('Tarih, teyit kaynağı ve tutarı kontrol et. Tutar açık bakiyeyi aşamaz.');
       write=['INSERT INTO rota_fin_settlements(id,entry_id,group_id,currency,minor,digits,date,source,actor,added_at) SELECT ?,e.id,e.group_id,?,?,?,?,?,?,? FROM rota_fin_entries e WHERE e.id = ? AND e.group_id = ? AND e.void_id IS NULL AND e.minor - (SELECT COALESCE(SUM(s.minor),0) FROM rota_fin_settlements s WHERE s.entry_id = e.id AND s.void_id IS NULL) >= ?',

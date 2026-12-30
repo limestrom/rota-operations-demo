@@ -48,6 +48,7 @@
         <div class="ge-feedback"><span class="message" id="formMessage" role="status" aria-live="polite">Grup kayıtlı</span><span class="message" id="planMessage" role="status" aria-live="polite" hidden>Plan kayıtlı</span></div>
         <div class="ge-actions">
           <button class="btn" type="button" id="printProgram" hidden>Yazdır / PDF</button>
+          <a class="btn" id="groupAccounting" hidden>Muhasebe</a>
           <details class="ge-menu" id="geRecordActions" hidden><summary class="btn">İşlemler <span aria-hidden="true">▾</span></summary><div class="ge-menu-options"><button class="btn" type="button" id="formArchive" hidden>Arşivle</button><button class="btn danger" type="button" id="formDelete" hidden>Kalıcı sil</button></div></details>
           <button class="btn primary save-group" type="submit" form="groupForm" id="saveGroup">Grubu kaydet</button>
           <button class="btn primary" type="button" id="savePlan" hidden>Planı kaydet</button>
@@ -238,7 +239,7 @@
     e.isMain.checked=value.isMain===true;e.market.required=e.country.required=!editing;
     e.agency.required=!editing&&globalThis.rotaPrefs?.get('requireAgency')===true;e.guides.required=!editing&&globalThis.rotaPrefs?.get('requireGuide')===true;
     $('formTitle').textContent=editing?'Grubu düzenle':'Yeni grup';$('formTrail').textContent=editing?editing.name:'Yeni grup';$('formLead').textContent=editing?.displayName||'';$('formLead').hidden=!editing?.displayName;
-    const detailsPref=globalThis.rotaPrefs?.get('groupDetails');$('geSecondary').open=$('gePaxDetails').open=detailsPref==='open'||(detailsPref!=='closed'&&!editing);$('geRecordActions').hidden=$('printProgram').hidden=$('planMessage').hidden=!editing;$('formArchive').hidden=!editing;$('formArchive').textContent=editing?.archived?'Arşivden çıkar':'Arşivle';$('formDelete').hidden=!editing||state.role!=='owner';
+    const detailsPref=globalThis.rotaPrefs?.get('groupDetails');$('geSecondary').open=$('gePaxDetails').open=detailsPref==='open'||(detailsPref!=='closed'&&!editing);$('geRecordActions').hidden=$('printProgram').hidden=$('planMessage').hidden=!editing;$('groupAccounting').hidden=$('planMessage').hidden=!editing;$('groupAccounting').href='/muhasebe?sekme=profit&grup='+(editing?.id||'');$('formArchive').hidden=!editing;$('formArchive').textContent=editing?.archived?'Arşivden çıkar':'Arşivle';$('formDelete').hidden=!editing||state.role!=='owner';
     $('formMessage').textContent=editing?'Grup kayıtlı':'Yeni grup · kaydedilmedi';$('planMessage').textContent='Plan kayıtlı';
     const sheetLabels={name:'Grup kodu',arrival:'Geliş tarihi',departure:'Dönüş tarihi',agency:'Acente',pax:'PAX',guide:'Rehber',vehicle:'Araç',notes:'Notlar'};
     const differences=Object.entries(editing?.sheetConflicts||{}).map(([key,value])=>(sheetLabels[key]||key)+': '+(value||'—'));

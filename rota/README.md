@@ -41,11 +41,21 @@ Workers ve D1 kullanılır. Yapılandırma örneği gerçek bir yayına bağlanm
 | Rol | Görebildiği |
 | --- | --- |
 | Site sahibi | Her şey, ekip ve hesaplar |
-| Operasyon | Ekip ve hesaplar dışında her şey |
-| Muhasebe | Yalnız Grup Finansı |
+| Operasyon | Ekip ve hesaplar dışında her şey; Muhasebe’de yalnız okuma ve taslak fatura |
+| Muhasebe | Yalnız Muhasebe ve Grup Finansı |
 | Rehber | Yalnız kendi grupları |
 
 Eski `ROTA_DEMO_USERS` listesi çalışmaya devam eder; o hesapların şifresi yalnız sunucu ayarından değişir.
+
+## Muhasebe
+
+- **Faturalar:** Satış ve tedarikçi faturası; taslak, onay, iptal. Vergi dahil/hariç, satır indirimi, hesap kodu.
+- **Ödemeler:** Tahsilat, ödeme, iade. Bir ödeme birden çok faturaya bağlanır, artanı cüzdanda kalır.
+- **Dekont ve kayıttan düşme:** Fatura başına toplamı sınırı (varsayılan 50 USD) aşan kayıttan düşme site sahibinin onayını bekler.
+- **Raporlar:** Kâr/zarar, yaşlandırma, borç raporu, fatura satırları, cari ekstre, çift taraflı fişler. Hepsi Excel’e çıkar.
+- **Kurlar:** TCMB döviz alış veya elle. Belge gününde yoksa en fazla 10 gün önceki kur kullanılır; kuru olmayan satır toplama girmez ve uyarı çıkar.
+
+Resmî fatura veya e-fatura düzenlemez. Hesap planı eşlemesi (`worker/accounting-model.js`) mali müşavir onayı ister.
 
 ## Giriş korumaları
 

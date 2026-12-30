@@ -1,0 +1,256 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Rota · Muhasebe</title>
+<style>
+.mh,.mh *,dialog.mh-d,dialog.mh-d *{box-sizing:border-box}
+.mh{max-width:1240px;margin:0 auto;padding:18px 18px 70px;color:var(--text-1);font-size:14px;line-height:1.45}
+.mh [hidden],dialog [hidden]{display:none!important}
+.mh-top{display:flex;flex-wrap:wrap;gap:10px;align-items:end;justify-content:space-between;margin-bottom:14px}.mh h1{font-size:28px;margin:0;letter-spacing:-.02em}.mh h2,dialog h2{font-size:18px;margin:0}.mh h3,dialog h3{font-size:14px;margin:16px 0 8px}.mh p{margin:4px 0}
+.mh-sub{color:var(--text-2)}.mh-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.mh-tabs{display:flex;gap:4px;overflow-x:auto;padding:4px;border:1px solid var(--border);border-radius:14px;background:var(--bg-card);margin-bottom:14px}
+.mh-tabs button{border:0;background:transparent;white-space:nowrap;color:var(--text-2)}.mh-tabs button[aria-selected=true]{background:var(--accent-soft);color:var(--text-1);font-weight:650}
+.mh button,dialog button{font:inherit;color:var(--text-1);background:var(--bg-card-soft);border:1px solid var(--border-strong);border-radius:10px;min-height:36px;padding:6px 12px;cursor:pointer}
+.mh button.go,dialog button.go{background:var(--accent);border-color:var(--accent);color:#fffffe;font-weight:650}.mh button.no,dialog button.no{color:var(--red)}
+.mh button:disabled,dialog button:disabled{opacity:.5;cursor:default}.mh button.link,dialog button.link{border:0;background:none;padding:2px 0;min-height:0;color:var(--blue);text-align:left;font-weight:600}
+.mh input,.mh select,dialog input,dialog select,dialog textarea{font:inherit;color:var(--text-1);background:var(--bg-card);border:1px solid var(--border-strong);border-radius:10px;min-height:36px;padding:6px 9px;width:100%;min-width:0}
+.mh label,dialog label{display:grid;gap:4px;font-size:12px;font-weight:600;color:var(--text-2);align-content:start}
+.mh-filter{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;align-items:end;margin-bottom:12px}
+.mh-card{background:var(--bg-card);border:1px solid var(--border);border-radius:16px;padding:14px;margin-bottom:14px;box-shadow:var(--shadow-card)}
+.mh-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-bottom:14px}.mh-kpi{background:var(--bg-card);border:1px solid var(--border);border-radius:16px;padding:14px}.mh-kpi span{color:var(--text-2);font-size:12px;font-weight:600}.mh-kpi b{display:block;font-size:19px;margin-top:3px;font-variant-numeric:tabular-nums}
+.mh-scroll{overflow-x:auto}.mh table,dialog table{width:100%;border-collapse:collapse}.mh th,.mh td,dialog th,dialog td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--border);vertical-align:top}.mh th,dialog th{font-size:12px;color:var(--text-2);white-space:nowrap}
+.mh .n,dialog .n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}.mh tfoot td{font-weight:700}
+.mh-tag{display:inline-block;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:650;background:var(--bg-hover);white-space:nowrap}.mh-tag.ok{background:var(--emerald-soft);color:var(--emerald)}.mh-tag.wait{background:var(--amber-soft);color:var(--amber)}.mh-tag.bad{background:var(--red-soft);color:var(--red)}
+.mh-note{padding:10px 12px;border-radius:12px;background:var(--amber-soft);margin-bottom:12px}.mh-err{color:var(--red);font-weight:600}
+dialog.mh-d{border:1px solid var(--border-strong);border-radius:18px;background:var(--bg-card);color:var(--text-1);width:min(960px,calc(100vw - 20px));max-height:calc(100dvh - 24px);padding:18px;font-size:14px}dialog.mh-d::backdrop{background:#0009}
+.mh-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0}.mh-lines{min-width:760px}.mh-lines td{padding:5px 4px;border:0}
+.mh-foot{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;margin-top:14px}.mh-pos{color:var(--emerald)}.mh-neg{color:var(--red)}
+#mhPaper{display:none}
+@media(max-width:640px){.mh{padding:12px 10px 60px}.mh h1{font-size:23px}}
+@media print{body>*:not(#mhPaper){display:none!important}#mhPaper{display:block;color:#000;font:12px/1.45 system-ui}#mhPaper table{width:100%;border-collapse:collapse;margin:14px 0}#mhPaper th,#mhPaper td{border-bottom:1px solid #999;padding:6px;text-align:left}#mhPaper .n{text-align:right}}
+</style></head><body>
+<main class="mh"><div class="mh-top"><div><h1>Muhasebe</h1><p class="mh-sub">Takip amaçlıdır. Resmî e-fatura düzenlemez, para göndermez.</p></div><div class="mh-row" id="mhActions"></div></div>
+<div class="mh-tabs" role="tablist" aria-label="Muhasebe bölümleri" id="mhTabs"></div><p id="mhStatus" role="status" class="mh-sub"></p><p id="mhError" role="alert" class="mh-err"></p><div id="mhBody"></div></main>
+<dialog class="mh-d" id="mhDialog" aria-labelledby="mhDialogTitle"></dialog><div id="mhPaper"></div><datalist id="mhPartyList"></datalist>
+<script>
+'use strict';
+/* ACC_CLIENT */
+const $=id=>document.getElementById(id),query=new URLSearchParams(location.search);
+const tabs={summary:'Özet',sales:'Satış faturaları',bills:'Tedarikçi faturaları',payments:'Ödemeler',parties:'Cariler',profit:'Kâr / zarar',reports:'Raporlar',journal:'Fişler',rates:'Kurlar'};
+let data=null,tab=Object.hasOwn(tabs,query.get('sekme'))?query.get('sekme'):'summary',busy=false;
+const filters={group:/^\d+$/.test(query.get('grup')||'')?query.get('grup'):'',q:'',state:'',from:'',to:'',base:'USD',side:'customer',report:'aging'};
+const today=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Istanbul'}).format(new Date());
+const plus=(date,days)=>new Date(Date.parse(date+'T00:00:00Z')+days*86400000).toISOString().slice(0,10);
+const day=v=>v?v.split('-').reverse().join('.'):'—';
+const cash=(minor,currency,digits=accDigits(currency))=>minor===null?'Kur yok':new Intl.NumberFormat('tr-TR',{minimumFractionDigits:digits,maximumFractionDigits:digits}).format(minor/10**digits)+' '+currency;
+const plain=(n,digits)=>(n/10**digits).toFixed(digits).replace('.',',');
+const fold=v=>String(v??'').toLocaleLowerCase('tr').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ı/g,'i');
+const groupName=id=>data.groups.find(g=>g.id===id)?.name||(id?'Grup '+id:'');
+const real=kids=>kids.flat(Infinity).filter(k=>k!==null&&k!==undefined&&k!==false);
+function el(tag,props={},...kids){const x=document.createElement(tag);for(const [k,v] of Object.entries(props)){if(k==='class')x.className=v;else if(k in x&&k!=='list')x[k]=v;else x.setAttribute(k,v);}x.append(...real(kids));return x;}
+const btn=(text,fn,cls='')=>el('button',{type:'button',class:cls,onclick:fn},text);
+const tag=(text,cls='')=>el('span',{class:'mh-tag '+cls},text);
+const field=(label,input)=>el('label',{},label,input);
+const pick=(name,items,value='')=>{const s=el('select',{name},Object.entries(items).map(([k,v])=>new Option(v,k)));s.value=value;return s;};
+const num=text=>({n:text});
+function table(heads,rows,foot){
+  const cell=(v,t='td')=>v&&typeof v==='object'&&'n' in v&&!(v instanceof Node)?el(t,{class:'n'},v.n):el(t,{},v??'—');
+  if(!rows.length)return el('p',{class:'mh-sub'},'Kayıt yok.');
+  return el('div',{class:'mh-scroll',tabIndex:0},el('table',{},el('thead',{},el('tr',{},heads.map(h=>cell(h,'th')))),el('tbody',{},rows.map(r=>el('tr',{},r.map(c=>cell(c))))),foot?el('tfoot',{},el('tr',{},foot.map(c=>cell(c??'')))):null));
+}
+const card=(title,...kids)=>el('section',{class:'mh-card'},title?el('h2',{style:'margin-bottom:10px'},title):null,...kids);
+function byCurrency(rows,value){const m=new Map();for(const r of rows){const v=value(r);if(v)m.set(r.currency,(m.get(r.currency)||0)+v);}return [...m].map(([c,v])=>cash(v,c)).join(' · ')||'0';}
+function excel(name,rows){const url=URL.createObjectURL(tiSimpleWorkbook([[name.slice(0,30),rows]])),a=el('a',{href:url,download:'rota-'+fold(name).replace(/[^a-z0-9]+/g,'-')+'-'+today()+'.xlsx'});a.click();setTimeout(()=>URL.revokeObjectURL(url),10000);}
+const dec=(minor,digits)=>minor===null?'Kur yok':minor/10**digits;
+async function call(body,url='/api/muhasebe'){
+  const r=await fetch(url,{cache:'no-store',...(body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{})});
+  let out;try{out=await r.json();}catch{throw Error('Sunucu yanıt vermedi.');}
+  if(!r.ok)throw Error(out.error||'İşlem tamamlanamadı.');return out;
+}
+// Errors show inside the open dialog, next to the form that caused them.
+async function send(body,done='Kaydedildi.'){
+  if(busy)return null;busy=true;const dialog=$('mhDialog'),spot=dialog.open?dialog.querySelector('[data-error]'):$('mhError');
+  $('mhError').textContent='';if(spot)spot.textContent='';document.querySelectorAll('.mh button.go,dialog button.go').forEach(b=>b.disabled=true);
+  try{const out=await call(body);data=out;if(dialog.open)dialog.close();draw();$('mhStatus').textContent=done;return out;}
+  catch(e){if(spot)spot.textContent=e.message;else $('mhError').textContent=e.message;return null;}
+  finally{busy=false;document.querySelectorAll('.mh button.go,dialog button.go').forEach(b=>b.disabled=false);}
+}
+function open(title,...kids){const d=$('mhDialog');if(d.open)d.close();d.replaceChildren(el('div',{class:'mh-row',style:'justify-content:space-between'},el('h2',{id:'mhDialogTitle'},title),btn('Kapat',()=>d.close())),...real(kids));d.showModal();d.scrollTop=0;return d;}
+const errorLine=()=>el('p',{class:'mh-err',role:'alert','data-error':''});
+function form(fields,label,submit){const f=el('form',{},el('div',{class:'mh-grid'},fields),errorLine(),el('div',{class:'mh-foot'},el('button',{class:'go'},label)));f.onsubmit=e=>{e.preventDefault();f.querySelector('[data-error]').textContent='';const bad=submit(Object.fromEntries(new FormData(f)),f);if(typeof bad==='string')f.querySelector('[data-error]').textContent=bad;};return f;}
+const ask=(title,note,label,fn)=>open(title,el('p',{class:'mh-sub'},note),form([field('Gerekçe',el('input',{name:'note',required:true,maxLength:200}))],label,v=>{fn(v.note);}));
+
+const payState=i=>i.status!=='confirmed'?[accInvoiceStates[i.status],i.status==='draft'?'wait':'bad']:i.open===0?['Kapandı','ok']:i.open<i.total?['Kısmi','wait']:['Ödenmedi','bad'];
+const late=i=>i.status==='confirmed'&&i.open>0&&i.due<today();
+function matches(i){const q=fold(filters.q);return (!filters.group||String(i.groupId)===filters.group)&&(!filters.from||i.date>=filters.from)&&(!filters.to||i.date<=filters.to)&&(!q||fold([i.no,i.externalNo,i.partyName,groupName(i.groupId),...i.lines.map(l=>l.item)].join(' ')).includes(q))&&(!filters.state||(filters.state==='late'?late(i):filters.state==='open'?i.status==='confirmed'&&i.open>0:filters.state==='paid'?i.status==='confirmed'&&i.open===0:i.status===filters.state));}
+function filterBar(parts){
+  const live=(key,input,event='input')=>{input.addEventListener(event,()=>{filters[key]=input.value;const at=input.selectionStart,name=input.name;draw();const again=$('mhBody').querySelector('[name="'+name+'"]');if(again&&event==='input'){again.focus();try{again.setSelectionRange(at,at);}catch{}}});return input;};
+  const all={
+    q:()=>field('Ara',live('q',el('input',{type:'search',name:'q',value:filters.q,placeholder:'No, cari, grup, açıklama'}))),
+    group:()=>field('Grup',live('group',pick('group',{'':'Tüm gruplar',...Object.fromEntries(data.groups.map(g=>[g.id,g.name+(g.arrival?' · '+day(g.arrival):'')]))},filters.group),'change')),
+    state:()=>field('Durum',live('state',pick('state',{'':'Tümü',open:'Açık',late:'Vadesi geçmiş',paid:'Kapandı',draft:'Taslak',cancelled:'İptal'},filters.state),'change')),
+    from:()=>field('Başlangıç',live('from',el('input',{type:'date',name:'from',value:filters.from}),'change')),to:()=>field('Bitiş',live('to',el('input',{type:'date',name:'to',value:filters.to}),'change')),
+    base:()=>field('Rapor para birimi',live('base',pick('base',{USD:'USD',EUR:'EUR',TRY:'TRY'},filters.base),'change'))
+  };
+  return el('div',{class:'mh-filter'},parts.map(p=>all[p]()));
+}
+const invoiceLink=i=>btn(i.no,()=>showInvoice(i.id),'link');
+function invoiceTable(rows){
+  return table(['Fatura','Cari','Grup','Tarih','Vade',num('Toplam'),num('Açık'),'Durum'],rows.map(i=>{const [t,c]=payState(i);return [el('div',{},invoiceLink(i),i.externalNo?el('div',{class:'mh-sub'},i.externalNo):null),i.partyName,groupName(i.groupId)||'—',day(i.date),day(i.due),num(cash(i.total,i.currency)),num(i.status==='confirmed'?cash(i.open,i.currency):'—'),el('div',{class:'mh-row'},tag(t,c),late(i)?tag('Vadesi geçti','bad'):null)];}));
+}
+const wallets=()=>{const m=new Map();for(const p of data.payments){if(p.voided)continue;const k=p.partyId+'|'+p.currency,o=m.get(k)||{partyId:p.partyId,name:p.partyName,side:p.side,currency:p.currency,minor:0};o.minor+=p.kind==='payment'?p.minor-p.allocated:-p.minor;m.set(k,o);}return [...m.values()].filter(w=>w.minor>0);};
+const pages={
+  summary(){
+    const of=side=>data.invoices.filter(i=>i.side===side&&i.status==='confirmed'&&i.open>0),kpi=(t,v,sub)=>el('div',{class:'mh-kpi'},el('span',{},t),el('b',{},v),el('p',{class:'mh-sub'},sub));
+    const c=of('customer'),v=of('vendor'),pending=data.credits.filter(x=>x.status==='pending'),drafts=data.invoices.filter(i=>i.status==='draft');
+    return [el('div',{class:'mh-kpis'},kpi('Açık alacak',byCurrency(c,i=>i.open),c.length+' fatura'),kpi('Vadesi geçmiş alacak',byCurrency(c.filter(late),i=>i.open),c.filter(late).length+' fatura'),kpi('Açık borç',byCurrency(v,i=>i.open),v.length+' fatura'),kpi('Vadesi geçmiş borç',byCurrency(v.filter(late),i=>i.open),v.filter(late).length+' fatura'),kpi('Müşteri cüzdanı',byCurrency(wallets().filter(w=>w.side==='customer'),w=>w.minor),'Faturaya bağlanmamış tahsilat')),
+      pending.length?card('Onay bekleyen kayıttan düşmeler',creditTable(pending)):null,
+      card('Vadesi geçen ve 7 gün içinde dolacaklar',invoiceTable([...c,...v].filter(i=>i.due<=plus(today(),7)).sort((a,b)=>a.due.localeCompare(b.due)))),
+      drafts.length?card('Onay bekleyen taslaklar',invoiceTable(drafts)):null];
+  },
+  sales:()=>invoicePage('customer'),bills:()=>invoicePage('vendor'),
+  payments(){
+    const q=fold(filters.q),rows=data.payments.filter(p=>(!q||fold(p.no+' '+p.partyName+' '+p.note).includes(q))&&(!filters.from||p.date>=filters.from)&&(!filters.to||p.date<=filters.to));
+    const kind=p=>p.kind==='refund'?(p.side==='customer'?'Müşteriye iade':'Tedarikçiden iade'):p.side==='customer'?'Tahsilat':'Ödeme';
+    return [filterBar(['q','from','to']),card('',table(['No','İşlem','Cari','Tarih','Yöntem',num('Tutar'),num('Faturaya bağlı'),'Durum'],rows.map(p=>[btn(p.no,()=>showPayment(p.id),'link'),kind(p),p.partyName,day(p.date),accMethods[p.method],num(cash(p.minor,p.currency)),num(p.kind==='payment'?cash(p.allocated,p.currency):'—'),p.voided?tag('Geri alındı','bad'):p.kind==='payment'&&p.allocated<p.minor?tag('Cüzdanda '+cash(p.minor-p.allocated,p.currency),'wait'):tag('Tamam','ok')])))];
+  },
+  parties(){
+    const q=fold(filters.q),w=wallets(),side=s=>card(s==='customer'?'Müşteriler':'Tedarikçiler',table(['Ad','Fatura',num('Açık bakiye'),num('Cüzdan')],data.parties.filter(p=>p.side===s&&(!q||fold(p.name+' '+p.contact).includes(q))).map(p=>{const inv=data.invoices.filter(i=>i.partyId===p.id&&i.status==='confirmed');return [btn(p.name,()=>showParty(p.id),'link'),inv.length,num(byCurrency(inv,i=>i.open)),num(byCurrency(w.filter(x=>x.partyId===p.id),x=>x.minor))];})));
+    return [filterBar(['q']),side('customer'),side('vendor')];
+  },
+  profit(){
+    const scope={groupId:filters.group?Number(filters.group):null,from:filters.from,to:filters.to},p=accProfit(data,scope,filters.base),b=filters.base,kpi=(t,v,c='')=>el('div',{class:'mh-kpi'},el('span',{},t),el('b',{class:c},cash(v,b)));
+    const part=(key,title)=>{const rows=p.rows.filter(r=>r.part===key).sort((a,b)=>a.date.localeCompare(b.date));return card(title+' · '+rows.length,table(['Belge','Açıklama','Cari','Grup','Tarih',num('Tutar'),'Kur',num(b),''],rows.map(r=>[r.no,el('div',{},r.item,el('div',{class:'mh-sub'},accCategories[r.category])),r.name,groupName(r.groupId)||'Genel',day(r.date),num(cash(r.minor,r.currency)),r.rateNote||'—',num(cash(r.base,b)),r.entryId?btn('Faturaya dönüştür',()=>fromEntry(r.entryId)):r.state]),['Toplam','','','','','','',num(cash(p[key],b)),'']));};
+    const groups=scope.groupId==null?card('Gruplara göre',table(['Grup',num('Satış'),num('Komisyon'),num('Maliyet'),num('Kâr')],[...new Set(p.rows.map(r=>r.groupId))].map(id=>{const s=k=>p.rows.filter(r=>r.groupId===id&&r.part===k).reduce((a,r)=>a+(r.base??0),0),sale=s('sale'),com=s('commission'),cost=s('cost');return [id?btn(groupName(id),()=>{filters.group=String(id);draw();},'link'):'Genel (grupsuz)',num(cash(sale,b)),num(cash(com,b)),num(cash(cost,b)),num(el('span',{class:sale+com-cost<0?'mh-neg':'mh-pos'},cash(sale+com-cost,b)))];}))):null;
+    return [filterBar(['group','from','to','base']),p.missing?el('div',{class:'mh-note'},p.missing+' satırın kuru yok, toplamlara girmedi. Kurlar sekmesinden o tarihin kurunu ekle.'):null,el('p',{class:'mh-sub',style:'margin-bottom:10px'},'Yalnız onaylı faturalar ve Grup Finansı’ndaki gerçekleşen kalemler. KDV hariç; dekontlar düşülmüş. Taslaklar ve plan kalemleri girmez.'),
+      el('div',{class:'mh-kpis'},kpi('Toplam satış',p.sale),kpi('Komisyon',p.commission),kpi('Toplam maliyet',p.cost),kpi('Kâr',p.profit,p.profit<0?'mh-neg':'mh-pos')),groups,part('sale','Satışlar'),part('cost','Maliyetler'),part('commission','Komisyonlar')];
+  },
+  reports(){
+    const pickReport=field('Rapor',pick('report',{aging:'Alacak / borç yaşlandırma',payables:'Borç raporu: plan, fatura, ödeme',lines:'Fatura satırları'},filters.report));pickReport.lastElementChild.onchange=e=>{filters.report=e.target.value;draw();};
+    const bar=el('div',{class:'mh-filter'},pickReport);
+    if(filters.report==='aging')return [bar,...['customer','vendor'].map(s=>card(s==='customer'?'Alacaklar':'Borçlar',table(['Cari',num('Vadesi gelmemiş'),num('1–30 gün'),num('31–60 gün'),num('60+ gün'),num('Toplam')],accAging(data.invoices,s,today()).map(r=>[r.name,...r.buckets.map(v=>num(v?cash(v,r.currency):'—')),num(cash(r.total,r.currency))]))))];
+    if(filters.report==='payables')return [bar,filterBar(['group']),card('Borç raporu',el('p',{class:'mh-sub'},'Plan: Grup Finansı’ndaki plan gider ve hakedişler. Fatura: onaylı tedarikçi faturaları, dekontlar düşülmüş.'),table(['Grup',num('Planlanan'),num('Faturalanan'),num('Ödenen'),num('Kalan'),num('Vadesi geçmiş')],payables().map(r=>[r.name,...['plan','billed','paid','open','late'].map(k=>num(cash(r[k],r.currency)))])))];
+    return [bar,filterBar(['q','group','from','to']),card('Fatura satırları',table(['Fatura','Cari','Grup','Açıklama','Tür',num('Miktar'),num('Fiyat'),num('Satır toplamı')],lineRows().map(({i,l})=>[invoiceLink(i),i.partyName,groupName(i.groupId)||'—',l.item,accCategories[l.category],num(plain(l.qty,3).replace(/,?0+$/,'')),num(cash(l.price,i.currency)),num(cash(l.total,i.currency))])))];
+  },
+  journal(){
+    const rows=slips();
+    return [filterBar(['from','to']),el('div',{class:'mh-note'},'Fişler belgelerden otomatik çıkar. Hesap kodlarını kullanmadan önce mali müşavirine onaylat.'),card('Muhasebe fişleri · '+rows.length,rows.length?rows.slice(0,200).map(s=>el('div',{style:'margin-bottom:14px'},el('b',{},day(s.date)+' · '+s.no+' · '+s.text),table(['Hesap',num('Borç'),num('Alacak')],s.rows.map(r=>[r.account+' '+accAccounts[r.account],num(r.debit?cash(r.debit,s.currency):''),num(r.credit?cash(r.credit,s.currency):'')])))):el('p',{class:'mh-sub'},'Kayıt yok.'),rows.length>200?el('p',{class:'mh-sub'},'İlk 200 fiş gösteriliyor. Tamamı Excel’de.'):null)];
+  },
+  rates(){
+    const byDay=new Map();for(const r of data.rates){if(!byDay.has(r.date))byDay.set(r.date,{source:r.source});byDay.get(r.date)[r.currency]=r.rate;}
+    const add=form([field('Tarih',el('input',{type:'date',name:'date',required:true,value:today()})),...['USD','EUR','GBP'].map(c=>field('1 '+c+' kaç TRY?',el('input',{name:c,inputMode:'decimal',placeholder:'Örn. 43,1250'})))],'Kuru elle kaydet',v=>{const rates={};for(const c of ['USD','EUR','GBP']){if(!v[c].trim())continue;const n=Number(v[c].trim().replace(',','.'));if(!(n>0))return c+' kurunu 43,1250 gibi yaz.';rates[c]=n;}send({action:'rates',date:v.date,rates},'Kur kaydedildi.');});
+    add.querySelector('.mh-foot').prepend(btn('TCMB’den al',()=>send({action:'rates',date:add.elements.date.value,tcmb:true},'TCMB kuru kaydedildi.')));
+    const limit=form([field('Onaysız kayıttan düşme sınırı (USD)',el('input',{name:'limit',value:plain(data.settings.writeoffLimit,2),inputMode:'decimal',disabled:!data.me.approve}))],'Sınırı kaydet',v=>{const n=accParse(v.limit,2,0);if(n===null)return 'Tutarı 50,00 gibi yaz.';send({action:'limit',minor:n},'Sınır kaydedildi.');});
+    return [data.me.post?card('Kur ekle',el('p',{class:'mh-sub'},'Raporlar belge tarihindeki kuru kullanır; o gün yoksa en fazla 10 gün önceki son kuru alır.'),add):null,card('Kayıtlı kurlar',table(['Tarih',num('USD'),num('EUR'),num('GBP'),'Kaynak'],[...byDay].map(([d,r])=>[day(d),...['USD','EUR','GBP'].map(c=>num(r[c]?.toFixed(4).replace('.',',')??'—')),r.source]))),data.me.approve?card('Ayar',limit):null];
+  }
+};
+function invoicePage(side){return [filterBar(['q','group','state','from','to']),card('',invoiceTable(data.invoices.filter(i=>i.side===side&&matches(i))))];}
+const lineRows=()=>data.invoices.filter(i=>i.status!=='cancelled'&&matches({...i})).flatMap(i=>i.lines.map(l=>({i,l})));
+const slips=()=>accJournal(data).filter(s=>(!filters.from||s.date>=filters.from)&&(!filters.to||s.date<=filters.to));
+function payables(){
+  const m=new Map(),row=(g,c)=>{const k=g+'|'+c;if(!m.has(k))m.set(k,{name:groupName(g)||'Genel (grupsuz)',currency:c,plan:0,billed:0,paid:0,open:0,late:0});return m.get(k);},ok=g=>!filters.group||String(g)===filters.group;
+  for(const e of data.entries)if(e.stage==='planned'&&e.kind!=='income'&&ok(e.groupId))row(e.groupId,e.currency).plan+=e.minor;
+  for(const i of data.invoices)if(i.side==='vendor'&&i.status==='confirmed'&&ok(i.groupId)){const r=row(i.groupId,i.currency);r.billed+=i.total-i.credited-i.writtenOff;r.paid+=i.allocated;r.open+=i.open;if(late(i))r.late+=i.open;}
+  return [...m.values()].sort((a,b)=>a.name.localeCompare(b.name,'tr'));
+}
+function creditTable(rows){return table(['No','Fatura','Tarih',num('Tutar'),'Gerekçe','Durum',''],rows.map(c=>{const i=data.invoices.find(x=>x.id===c.invoiceId);return [c.no,invoiceLink(i),day(c.date),num(cash(c.minor,i.currency)),el('div',{},c.reason,c.statusNote?el('div',{class:'mh-sub'},c.statusNote):null),tag(accCreditStates[c.status],c.status==='confirmed'?'ok':c.status==='pending'?'wait':'bad'),el('div',{class:'mh-row'},c.status==='pending'&&data.me.approve?[btn('Onayla',()=>send({action:'decide',id:c.id,status:'confirmed'},'Kayıttan düşme onaylandı.'),'go'),btn('Reddet',()=>ask('Kayıttan düşmeyi reddet',c.no,'Reddet',note=>send({action:'decide',id:c.id,status:'rejected',note})),'no')]:null,c.status==='confirmed'&&data.me.post?btn('Geri al',()=>ask('Dekontu geri al',c.no+' geri alınınca faturanın açık bakiyesi artar.','Geri al',note=>send({action:'decide',id:c.id,status:'cancelled',note})),'no'):null)];}));}
+async function logBox(id){
+  const box=el('details',{},el('summary',{},'Kayıt geçmişi'));box.ontoggle=async()=>{if(!box.open||box.children.length>1)return;try{const {history:h}=await call(null,'/api/muhasebe?history='+encodeURIComponent(id));box.append(table(['İşlem','Kim','Ne zaman'],h.map(r=>[r.event,r.actor,new Date(r.at).toLocaleString('tr-TR',{timeZone:'Europe/Istanbul'})])));}catch(e){box.append(el('p',{class:'mh-err'},e.message));}};return box;
+}
+async function showInvoice(id){
+  const i=data.invoices.find(x=>x.id===id),post=data.me.post,[t,c]=payState(i),credits=data.credits.filter(x=>x.invoiceId===id),links=data.allocations.filter(a=>a.invoiceId===id),pay=x=>data.payments.find(p=>p.id===x.paymentId),log=await logBox(id);
+  const free=data.payments.filter(p=>p.partyId===i.partyId&&p.currency===i.currency&&p.kind==='payment'&&!p.voided&&p.minor>p.allocated);
+  const info=(k,v)=>el('div',{},el('span',{class:'mh-sub'},k),el('div',{},v||'—'));
+  open(i.no,el('div',{class:'mh-row',style:'margin-top:6px'},tag(t,c),late(i)?tag('Vadesi geçti','bad'):null,i.statusNote?el('span',{class:'mh-sub'},i.statusNote):null),
+    el('div',{class:'mh-grid'},info(accSides[i.side],i.partyName),info('Grup',groupName(i.groupId)),info('Fatura tarihi',day(i.date)),info('Vade',day(i.due)),info(i.side==='vendor'?'Tedarikçi fatura no':'Referans',i.externalNo),info('Vergi','%'+plain(i.taxBp,2)+' '+(i.taxMode==='included'?'dahil':'hariç')+(i.taxNote?' · '+i.taxNote:''))),
+    table(['Açıklama','Tür','Hesap',num('Miktar'),num('Fiyat'),num('İnd. %'),num('Toplam')],i.lines.map(l=>[l.item,accCategories[l.category],l.account,num(plain(l.qty,3).replace(/,?0+$/,'')),num(cash(l.price,i.currency)),num(l.discount?plain(l.discount,2):'—'),num(cash(l.total,i.currency))])),
+    el('div',{class:'mh-grid'},info('Ara toplam',cash(i.subtotal,i.currency)),info('Vergi',cash(i.tax,i.currency)),info('Fatura toplamı',cash(i.total,i.currency)),i.status==='confirmed'?[info('Dekont',cash(i.credited,i.currency)),info(i.side==='customer'?'Tahsil edilen':'Ödenen',cash(i.allocated,i.currency)),info('Kayıttan düşme',cash(i.writtenOff,i.currency)),info('Kalan',el('b',{},cash(i.open,i.currency)))]:null),
+    i.note?el('p',{class:'mh-sub'},i.note):null,
+    links.length?[el('h3',{},'Bu faturayı kapatan ödemeler'),table(['Ödeme','Tarih','Yöntem',num('Tutar'),''],links.map(a=>{const p=pay(a);return [btn(p.no,()=>showPayment(p.id),'link'),day(p.date),accMethods[p.method],num(cash(a.minor,i.currency)),post?btn('Tahsisi kaldır',()=>send({action:'unallocate',id:a.id},'Tahsis kaldırıldı, tutar cüzdana döndü.'),'no'):''];}))]:null,
+    credits.length?[el('h3',{},'Dekont ve kayıttan düşmeler'),creditTable(credits)]:null,
+    post&&i.open>0&&free.length?[el('h3',{},'Cüzdandan kapat'),table(['Ödeme',num('Kullanılabilir'),''],free.map(p=>[p.no,num(cash(p.minor-p.allocated,p.currency)),btn('Bu faturaya bağla',()=>send({action:'allocate',paymentId:p.id,invoiceId:i.id,minor:Math.min(i.open,p.minor-p.allocated)},'Ödeme faturaya bağlandı.'))]))]:null,
+    log,errorLine(),el('div',{class:'mh-foot'},btn('Yazdır / PDF',()=>paper(i)),i.status==='draft'?btn('Düzenle',()=>editInvoice(i.side,i)):null,post?[i.status==='draft'?btn('Onayla',()=>send({action:'status',id,rev:i.rev,status:'confirmed'},i.no+' onaylandı.'),'go'):null,
+      i.status==='confirmed'?[btn('Dekont',()=>creditForm(i,'credit')),btn('Kayıttan düş',()=>creditForm(i,'writeoff')),btn('Taslağa al',()=>ask('Taslağa al','Bağlı ödeme ya da dekont varsa önce onları kaldırman gerekir.','Taslağa al',note=>send({action:'status',id,rev:i.rev,status:'draft',note}))),i.open>0?btn(i.side==='customer'?'Tahsilat ekle':'Ödeme ekle',()=>paymentForm(i.side,i),'go'):null]:null,
+      i.status!=='cancelled'?btn('İptal et',()=>ask(i.no+' iptal edilsin mi?','Kayıt silinmez, iptal olarak kalır.','İptal et',note=>send({action:'status',id,rev:i.rev,status:'cancelled',note})),'no'):null]:null));
+}
+function creditForm(i,kind){
+  const credit=kind==='credit';
+  open((credit?(i.side==='customer'?'Alacak dekontu':'Tedarikçi iade faturası'):'Kayıttan düşme')+' · '+i.no,el('p',{class:'mh-sub'},credit?'Faturanın açık bakiyesini düşürür. Fatura ödendiyse önce ödeme tahsisini kaldır.':'Bu faturada toplam '+cash(data.settings.writeoffLimit,'USD')+' karşılığını aşan tutar site sahibinin onayını bekler.'),
+    form([field('Tarih',el('input',{type:'date',name:'date',required:true,value:today()})),field('Tutar · en çok '+cash(i.open,i.currency),el('input',{name:'amount',required:true,inputMode:'decimal'})),credit?field('Belge no',el('input',{name:'external',maxLength:60})):null,field('Gerekçe',el('input',{name:'reason',required:true,maxLength:200}))].filter(Boolean),'Kaydet',v=>{const minor=accParse(v.amount,i.digits);if(!minor)return 'Tutarı 1250,50 gibi yaz.';send({action:'credit',kind,invoiceId:i.id,date:v.date,minor,reason:v.reason,externalNo:v.external||''});}));
+}
+function paymentForm(side,invoice=null,refundParty=null){
+  const kind=refundParty?'refund':'payment',parties=data.parties.filter(p=>p.side===side),party=pick('party',{'':'Seç',...Object.fromEntries(parties.map(p=>[p.id,p.name]))},invoice?.partyId||refundParty?.partyId||''),currency=pick('currency',Object.fromEntries(accCurrencies.map(c=>[c,c])),invoice?.currency||refundParty?.currency||'USD'),amount=el('input',{name:'amount',required:true,inputMode:'decimal',value:invoice?plain(invoice.open,invoice.digits):''}),box=el('div');
+  party.required=true;const inputs=new Map();
+  const spread=()=>{let left=accParse(amount.value,accDigits(currency.value))||0;for(const [i,input] of inputs){const use=Math.min(left,i.open);input.value=use?plain(use,i.digits):'';left-=use;}};
+  const list=()=>{inputs.clear();if(kind==='refund')return;const rows=data.invoices.filter(i=>i.partyId===party.value&&i.currency===currency.value&&i.status==='confirmed'&&i.open>0).sort((a,b)=>(b.id===invoice?.id)-(a.id===invoice?.id)||a.due.localeCompare(b.due));
+    for(const i of rows)inputs.set(i,el('input',{inputMode:'decimal','aria-label':i.no+' için tutar'}));
+    box.replaceChildren(el('h3',{},'Hangi faturalara?'),table(['Fatura','Vade',num('Açık'),'Bağlanacak tutar'],rows.map(i=>[i.no,day(i.due),num(cash(i.open,i.currency)),inputs.get(i)])),el('p',{class:'mh-sub'},'Tutar en eski vadeden başlayarak dağıtılır. Artan kısım cüzdanda kalır.'));spread();};
+  party.onchange=currency.onchange=list;amount.oninput=spread;
+  const f=form([field(accSides[side],party),field('Tarih',el('input',{type:'date',name:'date',required:true,value:today(),max:today()})),field('Yöntem',pick('method',accMethods,'bank')),field('Para birimi',currency),field('Tutar',amount),field('Not',el('input',{name:'note',maxLength:300}))],'Kaydet',v=>{
+    const minor=accParse(v.amount,accDigits(v.currency));if(!minor)return 'Tutarı 1250,50 gibi yaz.';
+    const allocations=[];for(const [i,input] of inputs){if(!input.value.trim())continue;const m=accParse(input.value,i.digits,0);if(m===null)return i.no+' tutarını kontrol et.';if(m)allocations.push({invoiceId:i.id,minor:m});}
+    if(allocations.reduce((a,x)=>a+x.minor,0)>minor)return 'Faturalara dağıtılan toplam, ödeme tutarını aşıyor.';
+    send({action:'payment',kind,partyId:v.party,date:v.date,method:v.method,currency:v.currency,minor,note:v.note,allocations});});
+  f.querySelector('.mh-grid').after(box);open(kind==='refund'?(side==='customer'?'Müşteriye iade':'Tedarikçiden iade'):side==='customer'?'Tahsilat ekle':'Ödeme ekle',kind==='refund'?el('p',{class:'mh-sub'},'Kullanılabilir cüzdan: '+cash(refundParty.minor,refundParty.currency)):null,f);list();
+}
+async function showPayment(id){
+  const p=data.payments.find(x=>x.id===id),links=data.allocations.filter(a=>a.paymentId===id),log=await logBox(id);
+  open(p.no,el('p',{},p.partyName+' · '+day(p.date)+' · '+accMethods[p.method]+' · '+cash(p.minor,p.currency)),p.note?el('p',{class:'mh-sub'},p.note):null,p.voided?tag('Geri alındı: '+p.voided,'bad'):null,links.length?table(['Fatura',num('Tutar')],links.map(a=>[invoiceLink(data.invoices.find(i=>i.id===a.invoiceId)),num(cash(a.minor,p.currency))])):null,log,errorLine(),el('div',{class:'mh-foot'},data.me.post&&!p.voided?btn('Geri al',()=>ask(p.no+' geri alınsın mı?','Bağlı faturalar yeniden açılır. Kayıt silinmez.','Geri al',note=>send({action:'voidPayment',id,note},'Ödeme geri alındı.')),'no'):null));
+}
+async function showParty(id){
+  const p=data.parties.find(x=>x.id===id),inv=data.invoices.filter(i=>i.partyId===id&&i.status==='confirmed'),w=wallets().filter(x=>x.partyId===id),rows=[];
+  for(const i of inv)rows.push([i.date,i.no,'Fatura',i.currency,i.total]);
+  for(const c of data.credits){const i=inv.find(x=>x.id===c.invoiceId);if(i&&c.status==='confirmed')rows.push([c.date,c.no,c.kind==='credit'?'Dekont':'Kayıttan düşme',i.currency,-c.minor]);}
+  for(const m of data.payments)if(m.partyId===id&&!m.voided)rows.push([m.date,m.no,m.kind==='refund'?'İade':p.side==='customer'?'Tahsilat':'Ödeme',m.currency,m.kind==='refund'?m.minor:-m.minor]);
+  rows.sort((a,b)=>a[0].localeCompare(b[0])||a[1].localeCompare(b[1]));const run={},statement=rows.map(r=>[day(r[0]),r[1],r[2],num(cash(r[4],r[3])),num(cash(run[r[3]]=(run[r[3]]||0)+r[4],r[3]))]);
+  const log=await logBox(id),edit=form([field('Ad',el('input',{name:'name',required:true,maxLength:180,value:p.name})),field('Tür',pick('category',{'':'—',agency:'Acente',hotel:'Otel',restaurant:'Restoran',guide:'Rehber',shop:'Mağaza',transfer:'Transfer',tour:'Tur',entrance:'Giriş / müze',other:'Diğer'},p.category)),field('Vergi no',el('input',{name:'taxNo',maxLength:40,value:p.taxNo})),field('İletişim',el('input',{name:'contact',maxLength:240,value:p.contact})),field('Vade (gün)',el('input',{name:'termDays',type:'number',min:0,max:365,required:true,value:p.termDays})),field('Not',el('input',{name:'note',maxLength:500,value:p.note}))],'Kartı kaydet',v=>{send({action:'party',id,side:p.side,...v,termDays:Number(v.termDays)});});
+  open(p.name,el('p',{class:'mh-sub'},accSides[p.side]),w.length?el('div',{class:'mh-row'},w.map(x=>[tag('Cüzdan '+cash(x.minor,x.currency),'wait'),data.me.post?btn('İade yap',()=>paymentForm(p.side,null,x)):null])):null,el('h3',{},'Ekstre'),table(['Tarih','Belge','İşlem',num('Tutar'),num('Bakiye')],statement),statement.length?el('div',{class:'mh-foot'},btn('Ekstreyi Excel’e aktar',()=>excel('Ekstre '+p.name,[['Tarih','Belge','İşlem','Para birimi','Tutar'],...rows.map(r=>[day(r[0]),r[1],r[2],r[3],dec(r[4],accDigits(r[3]))])]))):null,data.me.post?[el('h3',{},'Cari kartı'),edit]:null,log);
+}
+function newParty(){open('Yeni cari',form([field('Taraf',pick('side',accSides,'customer')),field('Ad',el('input',{name:'name',required:true,maxLength:180})),field('Vergi no',el('input',{name:'taxNo',maxLength:40})),field('İletişim',el('input',{name:'contact',maxLength:240})),field('Vade (gün)',el('input',{name:'termDays',type:'number',min:0,max:365,required:true,value:30}))],'Cariyi kaydet',v=>{send({action:'party',category:'',note:'',...v,termDays:Number(v.termDays)});}));}
+function fromEntry(id){const e=data.entries.find(x=>x.id===id),g=data.groups.find(x=>x.id===e.groupId),side=e.kind==='income'?'customer':'vendor';editInvoice(side,null,{entryId:id,groupId:e.groupId,partyName:side==='customer'?g?.agency||'':'',date:e.date,currency:e.currency,lines:[{item:e.item,category:side==='customer'?'package':e.kind==='staff'?'guide':'other',account:accLineAccounts[side][0],qty:1000,price:e.minor,discount:0}]});}
+function editInvoice(side,old=null,seed={}){
+  const v=old||{groupId:filters.group?Number(filters.group):null,partyName:'',externalNo:'',date:today(),currency:'USD',taxMode:'included',taxBp:side==='customer'?0:null,taxNote:side==='customer'?'İhracat istisnası':'',note:'',lines:[],...seed},digits=()=>accDigits(currency.value);
+  const locked=!!(old?.entryId||seed.entryId);
+  const group=pick('group',{'':'Grupsuz',...Object.fromEntries(data.groups.map(g=>[g.id,g.name+(g.arrival?' · '+day(g.arrival):'')]))},v.groupId??''),partyInput=el('input',{name:'party',required:true,maxLength:180,value:v.partyName,list:'mhPartyList',autocomplete:'off'}),date=el('input',{type:'date',name:'date',required:true,value:v.date}),due=el('input',{type:'date',name:'due',required:true,value:v.due||plus(v.date,30)}),currency=pick('currency',Object.fromEntries(accCurrencies.map(c=>[c,c])),v.currency),taxMode=pick('taxMode',{included:'Fiyata dahil',excluded:'Fiyata eklenir'},v.taxMode),tax=el('input',{name:'tax',inputMode:'decimal',value:v.taxBp===null?'':plain(v.taxBp,2),placeholder:'Örn. 10'}),body=el('tbody'),sum=el('div',{class:'mh-row',style:'justify-content:flex-end;gap:18px;margin-top:8px'});
+  if(locked)group.disabled=true;
+  $('mhPartyList').replaceChildren(...data.parties.filter(p=>p.side===side).map(p=>el('option',{value:p.name})));
+  let dueTouched=!!old;const setDue=()=>{if(!dueTouched&&date.value)due.value=plus(date.value,data.parties.find(p=>p.side===side&&fold(p.name)===fold(partyInput.value.trim()))?.termDays??30);};
+  due.onchange=()=>{dueTouched=true;};date.onchange=partyInput.onchange=setDue;setDue();
+  const read=()=>[...body.rows].map(r=>{const q=n=>r.querySelector('[data-k='+n+']').value;return {item:q('item').trim(),category:q('category'),account:q('account'),qty:accParse(q('qty'),3),price:accParse(q('price'),digits(),0),discount:q('discount').trim()?accParse(q('discount'),2,0):0};});
+  const refresh=()=>{const lines=read(),bp=accParse(tax.value,2,0);if(lines.some(l=>l.qty===null||l.price===null||l.discount===null||l.discount>10000)||bp===null||bp>10000||!lines.length){sum.replaceChildren(el('span',{class:'mh-sub'},'Toplam için miktar, fiyat ve vergi oranını gir.'));return;}const t=accTotals(lines,taxMode.value,bp);sum.replaceChildren(el('span',{},'Ara toplam '+cash(t.subtotal,currency.value)),el('span',{},'Vergi '+cash(t.tax,currency.value)),el('b',{},'Toplam '+cash(t.total,currency.value)));};
+  const k=(name,node,label)=>{node.dataset.k=name;node.setAttribute('aria-label',label);return el('td',{},node);};
+  const cats=side==='customer'?['package','optional','commission','flight','hotel','other']:['hotel','restaurant','entrance','transfer','flight','guide','tour','other'];
+  const add=(l={item:'',category:cats[0],account:accLineAccounts[side][0],qty:1000,price:null,discount:0})=>{const tr=el('tr',{},k('item',el('input',{value:l.item,maxLength:200,required:true}),'Açıklama'),k('category',pick('',Object.fromEntries([...new Set([...cats,l.category])].map(c=>[c,accCategories[c]])),l.category),'Tür'),k('account',pick('',Object.fromEntries(accLineAccounts[side].map(a=>[a,a+' '+accAccounts[a]])),l.account),'Hesap'),k('qty',el('input',{value:plain(l.qty,3).replace(/,?0+$/,'')||'1',inputMode:'decimal'}),'Miktar'),k('price',el('input',{value:l.price===null?'':plain(l.price,digits()),inputMode:'decimal'}),'Fiyat'),k('discount',el('input',{value:l.discount?plain(l.discount,2):'',inputMode:'decimal'}),'İndirim %'),el('td',{},btn('✕',()=>{tr.remove();refresh();},'no')));tr.querySelector('[data-k=category]').onchange=e=>{if(side==='customer'&&e.target.value==='commission')tr.querySelector('[data-k=account]').value='602';};body.append(tr);refresh();};
+  const tours=el('div');
+  const groupHelp=()=>{const g=data.groups.find(x=>String(x.id)===group.value);tours.replaceChildren();if(side!=='customer'||!g)return;if(!partyInput.value&&g.agency){partyInput.value=g.agency;setDue();}const list=g.optional.filter(t=>t.currency===currency.value);if(list.length)tours.append(btn('Gruptaki opsiyonel tur satışlarını ekle ('+list.length+')',()=>{for(const t of list)add({item:t.name+(t.date?' · '+day(t.date):''),category:'optional',account:accLineAccounts.customer[0],qty:t.count*1000,price:Math.round(t.price*10**digits()),discount:0});tours.replaceChildren();}));};
+  group.onchange=groupHelp;currency.onchange=()=>{groupHelp();refresh();};taxMode.onchange=refresh;tax.oninput=refresh;body.addEventListener('input',refresh);
+  const f=form([field(side==='customer'?'Müşteri / mağaza':'Tedarikçi',partyInput),field('Grup',group),field(side==='vendor'?'Tedarikçi fatura no':'Referans',el('input',{name:'externalNo',maxLength:60,value:v.externalNo})),field('Fatura tarihi',date),field('Vade tarihi',due),field('Para birimi',currency),field('Vergi',taxMode),field('Vergi oranı %',tax),field('Vergi açıklaması',el('input',{name:'taxNote',maxLength:160,value:v.taxNote})),field('Not',el('input',{name:'note',maxLength:500,value:v.note}))],'Taslağı kaydet',values=>{
+    const lines=read(),bp=accParse(tax.value,2,0);if(!lines.length)return 'En az bir satır ekle.';const bad=lines.findIndex(l=>!l.item||l.qty===null||l.price===null||l.discount===null);if(bad>=0)return (bad+1)+'. satırda açıklama, miktar ve fiyatı kontrol et. Tutarı 1250,50 gibi yaz.';if(bp===null)return 'Vergi oranını gir. Vergi yoksa 0 yaz.';
+    const invoice={side,partyName:partyInput.value,groupId:group.value?Number(group.value):null,externalNo:values.externalNo,date:date.value,due:due.value,currency:currency.value,taxMode:taxMode.value,taxBp:bp,taxNote:values.taxNote,note:values.note,lines,entryId:seed.entryId};
+    const checked=accInvoice(invoice);if(checked.error)return checked.error;
+    send({action:'invoice',id:old?.id,rev:old?.rev,invoice},'Taslak kaydedildi.').then(out=>{if(out?.saved)showInvoice(out.saved);});});
+  f.querySelector('.mh-grid').after(el('div',{class:'mh-scroll'},el('table',{class:'mh-lines'},el('thead',{},el('tr',{},['Açıklama','Tür','Hesap','Miktar','Fiyat','İnd. %',''].map((h,n)=>el('th',{style:n===0?'width:30%':n===6?'width:40px':''},h)))),body)),el('div',{class:'mh-row',style:'margin-top:8px'},btn('+ Satır ekle',()=>add()),tours),sum);
+  open((old?old.no+' · ':'Yeni ')+(side==='customer'?'satış faturası':'tedarikçi faturası'),f);
+  if(v.lines.length)v.lines.forEach(add);else add();groupHelp();
+}
+function paper(i){
+  $('mhPaper').replaceChildren(el('h1',{},'Rota'),el('h2',{},(i.side==='customer'?'Satış faturası ':'Tedarikçi faturası ')+i.no),el('p',{},accSides[i.side]+': '+i.partyName),el('p',{},'Grup: '+(groupName(i.groupId)||'—')+' · Tarih: '+day(i.date)+' · Vade: '+day(i.due)+' · Durum: '+accInvoiceStates[i.status]),
+    el('table',{},el('tr',{},['Açıklama','Miktar','Fiyat','Toplam'].map((h,n)=>el('th',{class:n?'n':''},h))),i.lines.map(l=>el('tr',{},el('td',{},l.item),el('td',{class:'n'},plain(l.qty,3).replace(/,?0+$/,'')),el('td',{class:'n'},cash(l.price,i.currency)),el('td',{class:'n'},cash(l.total,i.currency))))),
+    el('p',{class:'n'},'Ara toplam: '+cash(i.subtotal,i.currency)),el('p',{class:'n'},'Vergi: '+cash(i.tax,i.currency)+(i.taxNote?' · '+i.taxNote:'')),el('h3',{class:'n'},'Toplam: '+cash(i.total,i.currency)),el('p',{},'Bilgi amaçlıdır. Resmî fatura veya e-fatura yerine geçmez.'));window.print();
+}
+const exports={
+  sales:()=>invoiceSheet('customer'),bills:()=>invoiceSheet('vendor'),
+  payments:()=>['Ödemeler',[['No','İşlem','Taraf','Cari','Tarih','Yöntem','Para birimi','Tutar','Faturaya bağlı','Durum'],...data.payments.map(p=>[p.no,p.kind==='refund'?'İade':'Ödeme',accSides[p.side],p.partyName,day(p.date),accMethods[p.method],p.currency,dec(p.minor,p.digits),dec(p.allocated,p.digits),p.voided?'Geri alındı':'Geçerli'])]],
+  profit:()=>{const p=accProfit(data,{groupId:filters.group?Number(filters.group):null,from:filters.from,to:filters.to},filters.base);return ['Kâr zarar',[['Bölüm','Belge','Açıklama','Tür','Cari','Grup','Tarih','Para birimi','Tutar','Kur',filters.base],...p.rows.map(r=>[{sale:'Satış',cost:'Maliyet',commission:'Komisyon'}[r.part],r.no,r.item,accCategories[r.category],r.name,groupName(r.groupId),day(r.date),r.currency,dec(r.minor,r.digits),r.rateNote,dec(r.base,2)]),['Kâr','','','','','','','','','',dec(p.profit,2)]]];},
+  reports:()=>filters.report==='lines'?['Fatura satırları',[['Fatura','Durum','Taraf','Cari','Grup','Açıklama','Tür','Miktar','Fiyat','Toplam','Para birimi'],...lineRows().map(({i,l})=>[i.no,accInvoiceStates[i.status],accSides[i.side],i.partyName,groupName(i.groupId),l.item,accCategories[l.category],l.qty/1000,dec(l.price,i.digits),dec(l.total,i.digits),i.currency])]]
+    :filters.report==='payables'?['Borç raporu',[['Grup','Para birimi','Planlanan','Faturalanan','Ödenen','Kalan','Vadesi geçmiş'],...payables().map(r=>[r.name,r.currency,...['plan','billed','paid','open','late'].map(k=>dec(r[k],accDigits(r.currency)))])]]
+    :['Yaşlandırma',[['Taraf','Cari','Para birimi','Vadesi gelmemiş','1-30','31-60','60+','Toplam'],...['customer','vendor'].flatMap(s=>accAging(data.invoices,s,today()).map(r=>[accSides[s],r.name,r.currency,...r.buckets.map(v=>dec(v,r.digits)),dec(r.total,r.digits)]))]],
+  journal:()=>['Fişler',[['Tarih','Belge','Açıklama','Hesap','Hesap adı','Borç','Alacak','Para birimi'],...slips().flatMap(s=>s.rows.map(r=>[day(s.date),s.no,s.text,r.account,accAccounts[r.account],dec(r.debit,s.digits),dec(r.credit,s.digits),s.currency]))]]
+};
+function invoiceSheet(side){return [side==='customer'?'Satış faturaları':'Tedarikçi faturaları',[['No','Belge no','Cari','Grup','Tarih','Vade','Para birimi','Ara toplam','Vergi','Toplam','Dekont','Ödenen','Kayıttan düşme','Açık','Durum'],...data.invoices.filter(i=>i.side===side&&matches(i)).map(i=>[i.no,i.externalNo,i.partyName,groupName(i.groupId),day(i.date),day(i.due),i.currency,...[i.subtotal,i.tax,i.total,i.credited,i.allocated,i.writtenOff,i.open].map(v=>dec(v,i.digits)),payState(i)[0]])]];}
+function draw(){
+  if(!data)return;const post=data.me.post;
+  $('mhTabs').replaceChildren(...Object.entries(tabs).map(([k,v])=>{const b=btn(v,()=>{tab=k;$('mhStatus').textContent='';$('mhError').textContent='';draw();});b.setAttribute('role','tab');b.setAttribute('aria-selected',String(k===tab));return b;}));
+  $('mhActions').replaceChildren(...[exports[tab]?btn('Excel',()=>excel(...exports[tab]())):null,tab==='parties'&&post?btn('Yeni cari',newParty,'go'):null,['summary','payments'].includes(tab)&&post?[btn('Tahsilat',()=>paymentForm('customer')),btn('Ödeme',()=>paymentForm('vendor'))]:null,['summary','bills'].includes(tab)?btn('Tedarikçi faturası',()=>editInvoice('vendor'),tab==='bills'?'go':''):null,['summary','sales'].includes(tab)?btn('Satış faturası',()=>editInvoice('customer'),'go'):null].flat().filter(Boolean));
+  $('mhBody').replaceChildren(...real(pages[tab]()));
+  const next=new URLSearchParams();next.set('sekme',tab);if(filters.group)next.set('grup',filters.group);window.history.replaceState(window.history.state,'','?'+next);
+}
+(async()=>{try{$('mhStatus').textContent='Yükleniyor…';do{data=await call();}while(data.pending);$('mhStatus').textContent='';draw();}catch(e){$('mhStatus').textContent='';$('mhError').textContent=e.message;}})();
+</script></body></html>

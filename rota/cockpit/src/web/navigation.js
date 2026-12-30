@@ -6,6 +6,7 @@ export const rotaNav = [
   {key:'transfers',label:'Transferler',url:'/transferler'},
   {key:'fleet',label:'Araç',url:'/arac'},
   {key:'contracts',label:'Kontratlar',url:'/kontratlar'},
+  {key:'accounting',label:'Muhasebe',url:'/muhasebe'},
   {key:'settings',label:'Ayarlar',url:'/ayarlar'},
   {key:'confirmations',label:'Teyit ve Saha',url:'/transferler?sekme=saha',more:true},
   {key:'handover',label:'Vardiya Devri',url:'/transferler?sekme=devir',more:true},

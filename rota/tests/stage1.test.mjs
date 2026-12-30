@@ -68,7 +68,7 @@ test('accounting account: temporary password, forced change, finance only',async
   assert.equal((await change(temp,'kisa')).status,400);
   assert.equal((await change(temp,'muhasebe-yeni-1','baska-bir-sey')).status,400);
   assert.equal((await change(temp,'muhasebe-yeni-1')).location,'/');
-  assert.equal((await accounting('/')).location,base+'/grup-finans');
+  assert.equal((await accounting('/')).location,base+'/muhasebe');
   assert.equal((await accounting('/grup-finans')).status,200);
   for(const p of ['/gruplar','/ekip','/ayarlar','/api/groups','/api/state','/api/team','/api/team-inbox','/api/contracts','/api/transfers','/api/documents?group='+group,'/api/operation-history','/api/rota-cockpit/groups','/api/hesaplar'])assert.equal((await accounting(p)).status,403,p);
   assert.equal((await client().login('muhasebe@demo.invalid',temp)).status,401);
@@ -141,7 +141,7 @@ test('data survives a restart; default local mode opens without a sign-in; login
   const c=client();
   assert.equal((await c('/api/account')).data.role,'owner');
   assert.equal((await fin(c)).data.state.entries.length,21);
-  for(const p of ['/','/gruplar','/kontratlar','/ekip','/belgeler','/grup-finans','/islem-gecmisi','/ayarlar','/api/groups','/api/state','/api/transfers','/api/fleet','/api/contracts'])assert.equal((await c(p)).status,200,p);
+  for(const p of ['/','/gruplar','/kontratlar','/ekip','/belgeler','/muhasebe','/grup-finans','/islem-gecmisi','/ayarlar','/api/groups','/api/state','/api/transfers','/api/fleet','/api/contracts'])assert.equal((await c(p)).status,200,p);
   await stop();await start({ROTA_LOGIN:'1',ROTA_DEMO_PASSWORD:OWNER});
   const x=client();let last;for(let i=0;i<11;i++)last=await x.login('demo','yanlis');
   assert.equal(last.status,429);assert.equal((await x.login('demo',OWNER)).status,429);

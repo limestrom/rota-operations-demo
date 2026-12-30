@@ -199,12 +199,14 @@ export default {async fetch(request,env){
     if(url.pathname==='/'&&request.method==='GET')return Response.redirect(new URL('/rehber',url),302);
     return teamReply({error:teamNoAccess},403);
   }
-  // Accounting sees group finance only. Every other screen and API stays closed.
+  if(url.pathname==='/muhasebe'&&request.method==='GET')return rotaUnifiedView(ACCOUNTING_HTML,url,identity);
+  if(url.pathname==='/api/muhasebe')return accountingRequest(request,env,url,user,identity);
+  // Accounting sees Muhasebe and group finance only. Every other screen and API stays closed.
   if(identity.role==='accounting'){
     if(url.pathname==='/grup-finans'&&request.method==='GET')return rotaUnifiedView(FINANCE_HTML,url,identity);
     if(url.pathname==='/api/group-finance')return financeRequest(request,env,url,user,identity);
     if(url.pathname==='/api/operations-calendar'&&request.method==='GET'&&url.searchParams.get('type')==='balon')return calendarRequest(request,env,url);
-    if(url.pathname==='/'&&request.method==='GET')return Response.redirect(new URL('/grup-finans',url),302);
+    if(url.pathname==='/'&&request.method==='GET')return Response.redirect(new URL('/muhasebe',url),302);
     return teamReply({error:teamNoAccess},403);
   }
   if(url.pathname.startsWith('/api/rota-cockpit/'))return cockpitGroupRequest(request,env,url,user,identity);

@@ -142,6 +142,6 @@ function initInbox(){
 (async()=>{try{
   const account=await call('/api/account'),guide=account.role==='guide';
   $('navHome').hidden=guide;$('navTeam').hidden=account.role!=='owner';$('navInbox').hidden=guide;
-  if(guide)await initGuide();else if(account.role==='accounting')location.replace('/grup-finans');else if(location.pathname==='/ekip')await initTeam();else await initInbox();
+  if(guide)await initGuide();else if(account.role==='accounting')location.replace('/muhasebe');else if(location.pathname==='/ekip')await initTeam();else await initInbox();
 }catch(e){error.textContent=e.message||'Rota ekranı yüklenemedi.';}})();
 </script></body></html>

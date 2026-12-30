@@ -1,6 +1,6 @@
 // Used only for built-in authenticated HTML views, never user content.
 const rotaPageTabs={
-  '/grup-finans':'finance','/kontratlar':'contracts','/belgeler':'docs','/ekip':'team',
+  '/grup-finans':'finance','/muhasebe':'accounting','/kontratlar':'contracts','/belgeler':'docs','/ekip':'team',
   '/saha-gelen':'fieldInbox','/islem-gecmisi':'audit','/kisisel':'personal',
   '/bolge-girisi':'regions','/opsiyonel-turlar':'regions','/transferler':'transfers','/arac':'fleet','/ayarlar':'settings','/is-takibi':'projects','/operasyon-asistani':'assistant','/geri-bildirim':'feedback','/grup-excel':'groups',
   '/grup-program-excel':'monthly','/bolge-excel':'regions','/rehber':'guide',
@@ -28,9 +28,9 @@ function rotaUnifiedView(html,url,identity){
     ? url.searchParams.get('view')==='monthly'?'monthly':'groups':'home');
   const nav=identity.role==='guide'
     ?[{key:'guide',label:'Rehber Cep',url:'/rehber'}]
-    :identity.role==='accounting'?[{key:'finance',label:'Grup Finansı',url:'/grup-finans'}]
+    :identity.role==='accounting'?[{key:'accounting',label:'Muhasebe',url:'/muhasebe'},{key:'finance',label:'Grup Finansı',url:'/grup-finans'}]
     :rotaNav.filter(item=>!item.owner||identity.role==='owner');
-  const brand=identity.role==='guide'?'/rehber':identity.role==='accounting'?'/grup-finans':'/';
+  const brand=identity.role==='guide'?'/rehber':identity.role==='accounting'?'/muhasebe':'/';
   const makeLink=(item,tool=false)=>'<a data-rota-tab="'+item.key+'" href="'+item.url.replaceAll('&','&amp;')+'" class="'+
     (tool?'rota-settings-link':'nav-pill'+(item.key===base?' active':''))+'"'+(item.key===base?' aria-current="page"':'')+'>'+item.label+'</a>';
   const settingsLinks=nav.filter(i=>i.more).map(i=>makeLink(i,true)).join('');
