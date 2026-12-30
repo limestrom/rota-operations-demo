@@ -1,0 +1,124 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Rota · Grup Excel aktarımı</title><style>
+:root{font:16px system-ui,sans-serif;color:#242017;background:#f6f4ef}*{box-sizing:border-box}main{max-width:65rem;margin:auto;padding:1rem}section{background:white;border:1px solid #dedbd3;border-radius:1rem;padding:1rem;margin:1rem 0}.row{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr));gap:.7rem}label{display:grid;gap:.3rem;margin-bottom:.6rem}button,input,select,textarea{font:inherit;color:inherit;min-height:44px;border:1px solid #a39b8d;border-radius:.6rem;padding:.45rem .65rem;background:var(--bg-card, #fff)}button{cursor:pointer}button.primary{background:#244936;color:white;border-color:#244936}button:disabled{opacity:.48;cursor:default}a{color:#21598e}.check{display:flex;align-items:center;gap:.6rem;min-height:44px}.check input{min-height:auto}.check:has(:disabled){opacity:.5}.warn{color:#a12722}.sub{color:#625c51}.scroll{overflow:auto;max-height:30rem}table{border-collapse:collapse;width:100%;font-size:.92rem}th,td{border-bottom:1px solid #e5e0d7;padding:.55rem;text-align:left;min-width:4rem}th{position:sticky;top:0;background:#fff}td{overflow-wrap:anywhere}h1{font-size:clamp(1.8rem,5vw,3rem);margin-bottom:.45rem}h2{font-size:1.16rem}textarea{min-height:6rem}[hidden]{display:none!important}:focus-visible{outline:3px solid #2365a6;outline-offset:2px}
+</style></head><body><main>
+<header class="row"><strong>ROTA</strong><a href="/#operasyon-masasi">Operasyon masası</a><a id="docLink" href="/belgeler">Grup belgeleri</a></header>
+<h1>Otel ve tutar Excel aktarımı</h1><p class="sub">Önce hedef grubu seç. Önizleme hiçbir veriyi değiştirmez; mevcut kayıtların üzerine yazılmaz.</p>
+<section><div class="grid"><label>Grup ara<input id="search" type="search" placeholder="Grup kodu veya ad"></label><label>Hedef grup<select id="group"><option value="">Grup seç</option></select></label><label>Aktarım türü<select id="kind"><option value="hotels">Otel ve tarihler</option><option value="amounts">Tutar taslakları</option></select></label></div>
+<label>XLSX veya CSV dosyası<input id="file" type="file" accept=".xlsx,.csv" disabled></label>
+<details><summary>CSV metni yapıştır</summary><label>CSV metni<textarea id="csv" rows="4" placeholder="Başlık ve veri satırları"></textarea></label><button id="readCsv" type="button" disabled>CSV metnini oku</button></details>
+<div id="mapping" hidden><div class="grid"><label>Dosya sayfası<select id="sheet"></select></label><label>Başlık satırı<input id="header" type="number" min="1" step="1"></label><label id="formatLabel" hidden>Sayı biçimi<select id="format"><option value="plain">1234.56 · binlik ayraç yok</option><option value="tr">1.234,56 · Türkçe</option><option value="en">1,234.56 · İngilizce</option></select></label></div><div class="grid" id="map"></div>
+<label class="check" id="singleLabel"><input id="single" type="checkbox">Grup sütunu yoksa, bu sayfanın yalnız seçili gruba ait olduğunu onaylıyorum.</label>
+<button id="preview" type="button" disabled>Önizle</button></div>
+<p id="status" role="status"></p><p id="error" role="alert" class="warn"></p></section>
+<section id="preSection" hidden><h2>Önce / sonra</h2><p id="preInfo"></p><div class="scroll" id="result"></div><p class="sub">Çakışan, mükerrer veya eksik satırlar atlanır. Tutarlar ödeme, tahsilat veya fatura oluşturmaz.</p><button id="apply" class="primary" type="button" disabled>Uygun satırları aktar</button></section>
+<section id="saved" hidden><h2>Bu grupta kayıtlı olanlar</h2><p id="groupName"></p><h3>Konaklama</h3><div id="stays" class="scroll"></div><h3>Excel’den eklenen tutar taslakları</h3><div id="money" class="scroll"></div></section>
+</main><script>
+'use strict';
+/* GX_CLIENT */
+const $=id=>document.getElementById(id), e=(tag,t)=>{const x=document.createElement(tag);if(t!=null)x.textContent=String(t);return x;};
+let groups=[],data=null,book=null,rows=[],draft=[],epoch=0,fileEpoch=0,busy=false,appliedToken=0;
+const kind=()=>$('kind').value;
+const say=(msg='')=>$('status').textContent=msg;
+const fail=(msg='')=>$('error').textContent=msg;
+function invalidate(){draft=[];appliedToken++;$('preSection').hidden=true;$('apply').disabled=true;$('result').replaceChildren();}
+async function call(q,init){const r=await fetch('/api/group-import'+q,{cache:'no-store',...init});const o=await r.json();if(!r.ok)throw Object.assign(Error(o.error),{status:r.status});return o;}
+function table(cols,items){
+  if(!items.length)return e('p','Kayıt yok.');
+  const t=e('table'),head=e('thead'),h=e('tr'),body=e('tbody');
+  for(const col of cols){const x=e('th',col);x.scope='col';h.append(x);}head.append(h);
+  for(const item of items){const tr=e('tr');for(const value of item)tr.append(e('td',value||'—'));body.append(tr);}
+  t.append(head,body);return t;
+}
+function stay(v){return v?[v.city,v.hotel,[v.from,v.to].filter(Boolean).join(' / ')].filter(Boolean).join(' · '):'';}
+function amount(v){return v?[v.item,gxShowMoney(v),v.date,v.ref].filter(Boolean).join(' · '):'';}
+function saved(){
+  $('saved').hidden=!data;$('file').disabled=$('readCsv').disabled=!data||busy;if(!data)return;
+  $('groupName').textContent=data.group.name;
+  $('stays').replaceChildren(table(['Otel / tarih','Kaynak'],[...data.group.route.map(x=>[stay(x),'Mevcut grup kaydı']),...data.records.hotels.map(x=>[stay(x),'Excel aktarımı'])]));
+  $('money').replaceChildren(table(['Açıklama','Tutar','Hizmet tarihi','Belge / teklif'],data.records.amounts.map(x=>[x.item,gxShowMoney(x),x.date,x.ref])));
+}
+function groupOptions(){
+  const query=tiKey($('search').value),sel=$('group').value,available=groups.filter(x=>String(x.id)===sel||!query||tiKey(x.name+x.arrival).includes(query));
+  $('group').replaceChildren(new Option('Grup seç',''),...available.map(x=>new Option(x.name+(x.arrival?' · '+x.arrival:''),String(x.id))));
+  if(available.some(x=>String(x.id)===sel))$('group').value=sel;
+}
+async function selectGroup(id){
+  const step=++epoch;invalidate();fail();data=null;saved();$('single').checked=false;
+  if(!id){say('');$('docLink').href='/belgeler';return;}
+  say('Grup yükleniyor…');
+  try{
+    const d=await call('?group='+id);if(step!==epoch)return;data=d;saved();
+    const u=new URL(location.href);u.searchParams.set('grup',String(id));history.replaceState(null,'',u);
+    $('docLink').href='/belgeler?grup='+id;say('');
+  }catch(err){if(step===epoch){say('');fail(err.message||'Grup yüklenemedi.');}}
+}
+function makeMapping(){
+  invalidate();$('preview').disabled=true;$('map').replaceChildren();$('formatLabel').hidden=kind()!=='amounts';
+  const n=Number($('header').value),head=rows[n-1];
+  if(!Number.isInteger(n)||!head?.some(v=>String(v??'').trim()))return;
+  const width=Math.max(...rows.slice(n-1).map(r=>r.length));const headings=Array.from({length:width},(_,i)=>head[i]??'');
+  for(const k of gxModes[kind()]){
+    const l=e('label',gxLabels[k]+(gxRequired[kind()].includes(k)?' *':'')),s=e('select');s.dataset.column=k;
+    s.replaceChildren(new Option('Eşleme yok','-1'),...headings.map((h,i)=>new Option(tiExcelCol(i)+' · '+(h||'Başlıksız'),String(i))));
+    const tags=[gxLabels[k],k,...gxAlias[k]].map(tiKey);
+    s.value=String(headings.findIndex(h=>tags.includes(tiKey(h))));s.onchange=()=>{invalidate();fail();};l.append(s);$('map').append(l);
+  }
+  $('preview').disabled=false;
+}
+async function sheet(index,id=++fileEpoch){
+  invalidate();rows=[];$('preview').disabled=true;$('map').replaceChildren();
+  try{
+    const r=await book.read(index);if(id!==fileEpoch)return;rows=r;
+    const first=r.findIndex(x=>x.some(v=>String(v??'').trim()));
+    if(first<0){fail('Dosya sayfası boş.');return;}
+    $('header').value=String(first+1);$('header').max=String(r.length);makeMapping();fail();
+  }catch(err){if(id===fileEpoch)fail(err.message||'Dosya okunamadı.');}
+}
+async function openFile(get,name){
+  const id=++fileEpoch;invalidate();book=null;rows=[];$('mapping').hidden=true;fail();
+  try{
+    const bytes=await get();if(bytes.length>12e6)throw Error('Dosya 12 MB sınırını aşıyor.');
+    const b=await tiOpenBook(bytes,name);if(id!==fileEpoch)return;book=b;
+    $('sheet').replaceChildren(...b.names.map((x,i)=>new Option(x,String(i))));$('mapping').hidden=false;
+    $('format').value='plain';$('single').checked=false;await sheet(0,id);
+  }catch(err){if(id===fileEpoch)fail(err.message||'Dosya açılamadı.');}
+}
+$('file').onchange=ev=>{const f=ev.target.files[0];if(f)openFile(async()=>{if(f.size>12e6)throw Error('Dosya 12 MB sınırını aşıyor.');return new Uint8Array(await f.arrayBuffer());},f.name);};
+$('readCsv').onclick=()=>{if(!data||busy)return;$('file').value='';openFile(async()=>new TextEncoder().encode($('csv').value),'pasted.csv');};
+$('kind').onchange=()=>{if(book)makeMapping();else invalidate();fail();};
+$('sheet').onchange=ev=>sheet(Number(ev.target.value));
+$('header').onchange=()=>{makeMapping();fail();};
+$('format').onchange=$('single').onchange=()=>{invalidate();fail();};
+$('search').oninput=groupOptions;
+$('group').onchange=ev=>selectGroup(ev.target.value);
+$('preview').onclick=()=>{
+  if(busy)return;invalidate();fail();
+  if(!data||!book){fail('Önce hedef grubu ve dosyayı seç.');return;}
+  const map=Object.fromEntries([...$('map').querySelectorAll('select')].map(x=>[x.dataset.column,Number(x.value)])),missing=gxRequired[kind()].filter(k=>!(map[k]>=0));
+  if(missing.length){fail('Eşlenmesi gereken sütunlar: '+missing.map(k=>gxLabels[k]).join(', '));return;}
+  if(map.group<0&&!$('single').checked){fail('Grup sütununu eşle veya sayfanın yalnız seçili gruba ait olduğunu onayla.');return;}
+  const used=Object.values(map).filter(x=>x>=0);if(used.length!==new Set(used).size){fail('Bir sütun birden fazla alana eşlenemez.');return;}
+  const type=kind(),n=Number($('header').value),prior=type==='hotels'?[...data.group.route,...data.records.hotels]:data.records.amounts;
+  draft=gxDraft(rows.slice(n),map,data.group,type,prior,{offset:n+1,date1904:book.date1904,format:$('format').value});
+  const count=draft.filter(x=>x.value&&!x.error).length,display=type==='hotels'?stay:amount;
+  $('preInfo').textContent=data.group.name+' · '+count+' yeni · '+(draft.length-count)+' atlanacak'+(draft.length>100?' · ilk 100 satır gösteriliyor':'')+(count>250?' · en fazla 250 uygun satır aktarılabilir':'');
+  $('result').replaceChildren(table(['Satır','Önce','Dosyadan gelen','Sonuç'],draft.slice(0,100).map(r=>[r.line,r.match?display(r.match):'Yok',r.value?display(r.value):'',r.error||'Yeni kayıt olarak eklenecek'])));
+  $('preSection').hidden=false;$('apply').disabled=!count||count>250;$('apply').textContent=count+' uygun satırı aktar';
+};
+$('apply').onclick=async()=>{
+  if(!data||busy||$('apply').disabled)return;
+  const use=draft.filter(x=>x.value&&!x.error).map(({value,sourceGroup})=>({value,sourceGroup}));if(!use.length||use.length>250)return;
+  const token=appliedToken,id=data.group.id;
+  busy=true;fail();$('apply').disabled=true;['group','kind','file','readCsv','sheet','header','format','single','preview'].forEach(k=>$(k).disabled=true);$('map').inert=true;
+  try{
+    const next=await call('?group='+id,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({type:kind(),rows:use,revision:data.revision,routeTag:data.routeTag})});
+    if(token===appliedToken){data=next;invalidate();say(next.added+' yeni satır eklendi. Mevcut kayıtlar değişmedi.');}
+  }catch(err){if([409,422].includes(err.status)){await selectGroup(String(id));invalidate();}fail(err.message||'Aktarım yapılmadı.');}
+  finally{busy=false;['group','kind','sheet','header','format','single','preview'].forEach(k=>$(k).disabled=false);$('map').inert=false;saved();if(draft.length)$('apply').disabled=false;}
+};
+(async()=>{try{
+  groups=(await call('')).groups;groupOptions();
+  const id=Number(new URLSearchParams(location.search).get('grup'));
+  if(groups.some(x=>x.id===id)){$('group').value=String(id);await selectGroup(String(id));}
+}catch(err){fail(err.message||'Gruplar yüklenemedi.');}})();
+</script></body></html>

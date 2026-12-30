@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Rota · Geri bildirim ve duyurular</title>
+<style>
+:root{font:100%/1.5 system-ui,sans-serif;color:#23201c;background:#f6f4ef}*{box-sizing:border-box}body{margin:0}main{width:min(64rem,100%);padding:1.25rem;margin:auto}header{padding:1rem 0}h1{font-size:clamp(1.8rem,5vw,2.5rem);line-height:1.15;margin:.5rem 0}h2{margin:.2rem 0 1rem}.lead,.muted{color:#5d564a}.panel,article{background:#fff;border:1px solid #e1dbcf;border-radius:1rem;padding:1.15rem;margin:1rem 0}.panel article{background:#faf9f5}a{color:#1b5fb8}button,input,select,textarea{font:inherit;color:inherit}input,select,textarea{width:100%;padding:.6rem;border:1px solid #9b9382;border-radius:.55rem;background:white}label{display:grid;gap:.25rem;margin-bottom:.8rem}label.check{display:flex;align-items:center;gap:.5rem}label.check input{width:auto}button{min-height:2.75rem;padding:.5rem .8rem;border:1px solid #4e493d;background:#fff;border-radius:.6rem;cursor:pointer}button[type=submit]{background:#24211d;color:white}button:disabled{opacity:.6;cursor:wait}:focus-visible{outline:3px solid #1b5fb8;outline-offset:3px}.grid{display:grid;gap:.8rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr))}.metric{background:#f2efe6;border-radius:.65rem;padding:.75rem}.metric strong{font-size:1.3rem;display:block}progress{width:100%;accent-color:#146c43}.status{min-height:1.5rem}.error{color:#9a2f0c}article p{white-space:pre-wrap;overflow-wrap:anywhere}article h3,h3{margin:.25rem 0}.tag{font-size:.875rem;color:#62410c}.tabs{display:flex;gap:1rem;flex-wrap:wrap;margin:.9rem 0}[hidden]{display:none!important}
+</style></head>
+<body><main><header><a href="/#operasyon-masasi">Rota planı</a><h1>Geri bildirim ve duyurular</h1><p class="lead">Grup puanları, takip notları ve site içi duyurular.</p><nav class="tabs" aria-label="Geri bildirim alanları"><a href="#anket">Grup anketi</a><a href="#duyuru">Bildirim merkezi</a></nav></header>
+<div id="status" class="status" role="status" aria-live="polite"></div>
+<section id="anket" class="panel"><h2>Grup anketi</h2><p class="muted">Operasyon ekibi, alınan geri bildirimi buraya elle kaydedebilir. Bu ekran misafire açık değil; isim, telefon ve rezervasyon numarası yazma.</p>
+<label>Grup<select id="group"><option value="">Grup seç</option></select></label>
+<div id="groupWork" hidden><div id="summary" class="grid"></div><div id="bars" aria-label="Puan dağılımı"></div>
+<h3>Yanıt kaydet</h3><form id="response"><div class="grid"><label>Puan<select name="rating" required><option value="">Puan seç</option><option>5</option><option>4</option><option>3</option><option>2</option><option>1</option></select></label><label>Kategori<select name="category"></select></label></div>
+<label>Anonim not (isteğe bağlı)<textarea name="note" maxlength="360" rows="2"></textarea></label><label class="check"><input name="followup" type="checkbox"> Takip gerekiyor</label><p class="muted">1 ve 2 puan otomatik olarak takibe düşer.</p><button type="submit">Yanıtı kaydet</button></form>
+<h3>Yanıtlar</h3><label>Yanıt filtresi<select id="filter"><option value="all">Tümü</option><option value="open">Açık takip</option><option value="closed">Kapanan takip</option></select></label><div id="rows"></div></div></section>
+<section id="duyuru" class="panel"><h2>Bildirim merkezi</h2><p id="unread" class="muted"></p><p class="muted">Duyurular yalnızca bu Rota alanında görünür. E-posta veya telefon bildirimi gönderilmez.</p>
+<form id="publish" hidden><label>Başlık<input name="title" maxlength="100" required></label><label>Duyuru metni<textarea name="text" maxlength="500" required rows="2"></textarea></label><button type="submit">Duyuruyu yayımla</button></form><div id="notices"></div></section>
+</main><script>
+const $=id=>document.getElementById(id);
+const categories={general:'Genel',guide:'Rehber',hotel:'Otel',meal:'Yemek',transport:'Ulaşım',program:'Program'};
+const make=(tag,value,cls)=>{const el=document.createElement(tag);if(value!=null)el.textContent=String(value);if(cls)el.className=cls;return el;};
+const button=(s,fn)=>{const b=make('button',s);b.type='button';b.onclick=fn;return b;};
+const status=(s,bad=false)=>{$('status').textContent=s;$('status').classList.toggle('error',bad);};
+const dataFor=form=>Object.fromEntries(new FormData(form));
+const when=s=>new Date(s).toLocaleString('tr-TR',{timeZone:'Europe/Istanbul'});
+async function route(path,body){
+  const r=await fetch(path,body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{cache:'no-store'});
+  const data=await r.json();
+  if(!r.ok)throw Error(data.error||'İşlem başarısız.');
+  return data;
+}
+const feedback='/api/group-feedback',notice='/api/rota-notices';
+let current=null,notices=null,seq=0,groupBusy=false,noticeBusy=false;
+const urlFor=id=>feedback+'?group='+encodeURIComponent(id);
+function feedbackView(){
+  $('groupWork').hidden=!current;if(!current)return;
+  const s=current.summary;
+  $('summary').replaceChildren(...[['Yanıt',s.count],['Ortalama',s.average==null?'—':s.average.toLocaleString('tr-TR',{maximumFractionDigits:1})+' / 5'],['Açık takip',s.open],['Kapanan takip',s.closed]].map(([k,v])=>{
+    const d=make('div',null,'metric');d.append(make('span',k),make('strong',v));return d;
+  }));
+  $('bars').replaceChildren(...[5,4,3,2,1].map(r=>{
+    const l=make('label',r+' puan: '+s.distribution[r-1]+' yanıt'),p=make('progress');
+    p.max=Math.max(1,s.count);p.value=s.distribution[r-1];l.append(p);return l;
+  }));
+  const filter=$('filter').value,rows=current.rows.filter(r=>filter==='all'||r.followup===filter);
+  $('rows').replaceChildren();
+  if(!rows.length)$('rows').append(make('p','Bu görünümde yanıt yok.','muted'));
+  for(const r of rows){
+    const a=make('article');
+    a.append(make('h3',r.rating+' / 5 · '+categories[r.category]),make('p',when(r.at),'muted'));
+    if(r.note)a.append(make('p',r.note));
+    if(r.followup==='closed')a.append(make('p','Kapandı · '+r.resolution.note+' · '+when(r.resolution.at),'tag'));
+    if(r.followup==='open'){
+      const form=make('form'),l=make('label','Kapanış notu'),n=make('input'),b=make('button','Takibi kapat');
+      n.maxLength=240;n.required=true;l.append(n);b.type='submit';form.append(l,b);
+      form.onsubmit=e=>{e.preventDefault();groupPost({action:'followup',id:r.id,state:'closed',note:n.value});};
+      a.append(make('p','Açık takip','tag'),form);
+    }else a.append(button(r.followup==='closed'?'Yeniden aç':'Takibe al',()=>groupPost({action:'followup',id:r.id,state:'open'})));
+    $('rows').append(a);
+  }
+}
+async function groupPost(data){
+  if(!current||groupBusy)return false;
+  groupBusy=true;$('group').disabled=true;
+  try{current=await route(urlFor(current.group.id),{...data,revision:current.revision});feedbackView();status('Grup kaydı güncellendi.');return true;}
+  catch(e){status(e.message,true);return false;}finally{groupBusy=false;$('group').disabled=false;}
+}
+$('filter').onchange=feedbackView;
+$('group').onchange=async()=>{
+  const id=$('group').value,n=++seq;current=null;feedbackView();if(!id)return;
+  try{const d=await route(urlFor(id));if(seq!==n)return;current=d;$('response').reset();feedbackView();status('');}
+  catch(e){if(seq===n)status(e.message,true);}
+};
+const response=$('response');
+for(const [k,v] of Object.entries(categories))response.elements.category.add(new Option(v,k));
+response.onsubmit=async e=>{
+  e.preventDefault();const v=dataFor(response);
+  if(await groupPost({action:'add',rating:Number(v.rating),category:v.category,note:v.note,followup:!!v.followup}))response.reset();
+};
+function noticeView(){
+  $('publish').hidden=!notices.canPublish;
+  $('unread').textContent=notices.rows.filter(r=>!r.read).length+' okunmamış duyuru';
+  $('notices').replaceChildren();
+  if(!notices.rows.length)$('notices').append(make('p','Henüz duyuru yok.','muted'));
+  for(const r of notices.rows){
+    const a=make('article');a.append(make('h3',r.title),make('p',r.text),make('p',when(r.at)+(r.read?' · Okundu':' · Yeni'),'muted'));
+    if(!r.read)a.append(button('Okundu işaretle',()=>noticePost({action:'read',id:r.id})));
+    $('notices').append(a);
+  }
+}
+async function noticePost(data){
+  if(!notices||noticeBusy)return false;noticeBusy=true;
+  try{notices=await route(notice,{...data,revision:notices.revision});noticeView();status(data.action==='publish'?'Site içi duyuru yayımlandı.':'Duyuru okundu.');return true;}
+  catch(e){status(e.message,true);return false;}finally{noticeBusy=false;}
+}
+$('publish').onsubmit=async e=>{e.preventDefault();if(await noticePost({action:'publish',...dataFor(e.currentTarget)}))$('publish').reset();};
+route(feedback).then(d=>{for(const g of d.groups)$('group').add(new Option(g.name+(g.arrival?' · '+g.arrival:''),g.id));const id=new URL(location.href).searchParams.get('grup');if(id&&d.groups.some(g=>String(g.id)===id)){$('group').value=id;$('group').onchange();}}).catch(e=>status(e.message,true));
+route(notice).then(d=>{notices=d;noticeView();}).catch(e=>status(e.message,true));
+</script></body></html>

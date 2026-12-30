@@ -1,0 +1,77 @@
+<section id="rgView" aria-labelledby="rgHeading" hidden><div class="page-wrap">
+    <!-- ÜST BANT: KOMPAKT FİLTRELER + SAĞ ÜST BÜYÜYEN TAKVİM -->
+    <section class="hero-band">
+      <div class="header-left">
+        <div class="title-line">
+          <h1 class="page-title" id="rgHeading">Bölge Girişi</h1>
+          <span class="page-meta tabular" id="rgResultCount"></span>
+        </div>
+
+        <div class="filter-bar">
+
+          <div class="rg-search-wrap">
+            <input id="rgSearchInput" class="control" type="text" placeholder="Grup kodu, adı, restoran veya mağaza ara..." oninput="rotaRegionDesign.setSearch(this.value)" />
+            <button id="rgSearchClear" class="clear-x" type="button" style="display:none;" onclick="rotaRegionDesign.setSearch('')" aria-label="Aramayı temizle">×</button>
+          </div>
+        <div class="region-pills rg-tour-filter" id="rgTourPills" role="group" aria-label="Opsiyonel tur filtresi"></div>
+        </div>
+
+        <div class="region-pills" id="rgRegionPills" role="group" aria-label="Bölge filtresi"></div>
+
+        <div class="active-focus-bar" id="rgActiveFocusBar"></div>
+      </div>
+
+      <!-- SAĞ ÜST TAKVİM (Sabit çapa -> büyüyünce liste asla zıplamaz) -->
+      <div class="cal-anchor">
+        <section
+          class="cal-widget"
+          id="rgCalWidget"
+          aria-label="Aylık Bölge Girişi Takvimi"
+          onmouseenter="rotaRegionDesign.onCalEnter()"
+          onmouseleave="rotaRegionDesign.onCalLeave()"
+          onclick="rotaRegionDesign.onCalFrameClick(event)"
+        >
+          <div class="cal-top">
+            <div class="cal-month-nav">
+              <button class="cal-arrow" type="button" aria-label="Önceki ay" onclick="rotaRegionDesign.stepMonth(event, -1)">‹</button>
+              <span class="cal-month-title tabular" id="rgCalMonthTitle">Ocak 2027</span>
+              <button class="cal-arrow" type="button" aria-label="Sonraki ay" onclick="rotaRegionDesign.stepMonth(event, 1)">›</button>
+            </div>
+
+            <div class="cal-controls">
+              <span class="cal-hint">Esc ile küçült</span>
+              <button class="pin-btn" id="rgPinBtn" type="button" aria-pressed="false" onclick="rotaRegionDesign.togglePin(event)">Sabitle</button>
+              <button class="mobile-cal-trigger" id="rgMobileCalBtn" type="button" aria-expanded="false" onclick="rotaRegionDesign.toggleMobileCal(event)">Takvimi büyüt</button>
+            </div>
+          </div>
+
+          <div class="cal-weekdays" aria-hidden="true">
+            <span>Pzt</span><span>Sal</span><span>Çar</span><span>Per</span><span>Cum</span><span>Cmt</span><span>Paz</span>
+          </div>
+          <div class="rg-cal-grid" id="rgCalGrid"></div>
+
+          <!-- Mobilde büyütüldüğünde yatay kaydırmasız haftalık/günlük metin görünümü -->
+          <div class="mobile-week-view" id="rgMobileWeekView"></div>
+        </section>
+      </div>
+    </section>
+
+    <!-- TAKVİMİN ALTINDA GÜNLÜK KRONOLOJİK KART LİSTESİ -->
+    <section class="list-section" id="rgListSection" aria-live="polite"></section>
+  <dialog id="rgRestaurantDialog" class="rg-restaurant-dialog" aria-labelledby="rgRestaurantTitle">
+    <form id="rgRestaurantForm">
+      <h2 id="rgRestaurantTitle">Restoranı düzenle</h2>
+      <p id="rgRestaurantContext"></p>
+      <label for="rgRestaurantNames">Restoranlar <small>Her satıra bir restoran</small></label>
+      <textarea id="rgRestaurantNames" rows="4" maxlength="1212"></textarea>
+      <div class="rg-restaurant-choice"><label for="rgRestaurantSelect">Mevcut restoranlardan ekle</label><select id="rgRestaurantSelect"></select></div>
+      <p class="rg-restaurant-help">Bu değişiklik Rota’ya kaydedilir, Google Sheets değiştirilmez.</p>
+      <p id="rgRestaurantError" role="status"></p>
+      <div class="rg-restaurant-actions">
+        <button type="button" id="rgRestaurantReset" class="btn-mini">Kaynağa dön</button>
+        <button type="button" id="rgRestaurantCancel" class="btn-mini">Vazgeç</button>
+        <button type="submit" id="rgRestaurantSave" class="btn-mini rg-restaurant-save">Kaydet</button>
+      </div>
+    </form>
+  </dialog>
+  </div></section>

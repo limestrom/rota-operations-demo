@@ -8,15 +8,16 @@
 
 ## Hangi dosyayı kullanmalıyım?
 
-- **`rota-v123-bagimsiz.zip`**: Asıl geliştirici paketi. Düzenlenebilir kaynak dosyaları, hazır uygulama çıktısı, yerel sunucu, SQLite şeması, Cloudflare Worker ve D1 örneği içindedir.
+- **`rota/`**: Geliştirmenin sürdüğü kaynak klasör. Kişisel giriş, muhasebe rolü ve finans tabloları buradadır. ZIP dosyaları v123 olarak donduruldu.
+- **`rota-v123-bagimsiz.zip`**: Dondurulmuş v123 paketi. Düzenlenebilir kaynak dosyaları, hazır uygulama çıktısı, yerel sunucu, SQLite şeması, Cloudflare Worker ve D1 örneği içindedir.
 - **`rota-v123-demo-source.zip`**: Eski bağlantıları bozmamak için tutulan, aynı temiz paketin kopyası.
-- Bu deponun kökündeki `index.html` ve küçük JavaScript dosyaları, eski bağımsız portföy önizlemesidir. **Güncel tam kaynak için ZIP’i kullan.**
+- Bu deponun kökündeki `index.html` ve küçük JavaScript dosyaları, eski bağımsız portföy önizlemesidir. **Güncel tam kaynak `rota/` klasöründedir.**
 
 ## Kendi bilgisayarında aç
 
-ZIP’i çıkar, Node.js 24 ile içindeki klasörde `npm start` çalıştır ve `http://127.0.0.1:4173` adresini aç. Yerel veritabanı ilk açılışta oluşur. Kaynağı düzenledikten sonra `npm run setup` ve `npm run build` ile yeniden derle.
+Depoyu indir. Node.js 24 ile `rota` klasöründe `npm run setup`, `npm run build` ve `npm start` çalıştır, `http://127.0.0.1:4173` adresini aç. Yerel veritabanı ilk açılışta oluşur. Kaynağı düzenledikten sonra `npm run build` ile yeniden derle.
 
-Claude Code, Codex veya başka bir editörle devam etmek için ona **ZIP’in açılmış klasörünü** ver ve önce `PROJECT-GUIDE.md` ile `README.md` dosyalarını okumasını söyle. Bir sohbet geçmişine, hesap erişimine ya da yapay zekâ API anahtarına ihtiyaç yok.
+Claude Code, Codex veya başka bir editörle devam etmek için ona **`rota` klasörünü** ver ve önce `PROJECT-GUIDE.md` ile `README.md` dosyalarını okumasını söyle. Bir sohbet geçmişine, hesap erişimine ya da yapay zekâ API anahtarına ihtiyaç yok.
 
 | Bölge Girişi · örnek kayıtlar | Ayarlar · veri yönetimi ve görünüm |
 | --- | --- |

@@ -1,0 +1,45 @@
+<!doctype html><html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light dark"><title>Rota · Ortak işlem geçmişi</title>
+<style>
+body{font:16px system-ui,sans-serif;background:Canvas;color:CanvasText;margin:0}main{max-width:1050px;margin:auto;padding:24px}h1{font-size:clamp(1.65rem,5vw,2.4rem);margin-bottom:.4em}p{line-height:1.5}a{color:LinkText}.filters{display:flex;flex-wrap:wrap;gap:12px;align-items:end}label{display:grid;gap:5px}input,select,button{font:inherit;color:inherit;background:Canvas;padding:8px;border:1px solid GrayText;border-radius:7px;max-width:100%}button{cursor:pointer}li{margin:.35em 0}table{border-collapse:collapse;width:100%;text-align:left}th,td{padding:9px;border-bottom:1px solid GrayText;overflow-wrap:anywhere}th{white-space:nowrap}.table{overflow:auto}small{display:block;margin-top:.3em}</style>
+<main><a href="/#operasyon-masasi">← Plan</a><h1>Ortak işlem geçmişi</h1>
+<p>Transfer değişiklikleri, program ve saha kayıtlarının son güncellemesi, kayda girilmiş teyit saatleri, finans kayıtları, ekip rolleri ve giriş hesapları. Tüm işlemleri kapsamaz; teyit saati sistemdeki kayıt zamanı değildir.</p>
+<div class="filters"><label>Kaynak<select id="source"><option value="">Tümü</option></select></label><label>Grup ara<input id="group" type="search"></label><label>Başlangıç<input id="from" type="date"></label><label>Bitiş<input id="to" type="date"></label><button id="refresh">Yenile</button></div>
+<ul id="warnings"></ul><p id="status" role="status">Yükleniyor…</p><div class="table"><table aria-label="Ortak işlem geçmişi"><thead><tr><th>İstanbul saati</th><th>Grup</th><th>İşlem</th><th>Kaydeden</th><th>Kaynak</th></tr></thead><tbody id="rows"></tbody></table></div><p><button id="more" hidden>Daha fazla göster</button></p></main>
+<script>
+const el=id=>document.getElementById(id), allowed=new Set(['/#gece-transferleri','/#program-saha','/#aylik-program','/grup-finans']);
+const fmt=new Intl.DateTimeFormat('tr-TR',{timeZone:'Europe/Istanbul',dateStyle:'short',timeStyle:'short'});
+const iso=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Istanbul',year:'numeric',month:'2-digit',day:'2-digit'});
+let events=[],sources=new Map(),limit=50,loaded=false;
+function render(){
+ if(!loaded)return;
+ const source=el('source').value,query=el('group').value.trim().toLocaleLowerCase('tr'),from=el('from').value,to=el('to').value;
+ const filtered=events.filter(r=>{const day=iso.format(new Date(r.at));return (!source||source===r.source)&&(!query||r.group.toLocaleLowerCase('tr').includes(query))&&(!from||day>=from)&&(!to||day<=to);});
+ el('rows').replaceChildren();
+ for(const r of filtered.slice(0,limit)){
+   const tr=document.createElement('tr');
+   for(const value of [fmt.format(new Date(r.at)),r.group||'—',r.event,r.actor||'—']){const td=tr.insertCell();td.textContent=value;}
+   const note=document.createElement('small');note.textContent=r.meaning;tr.cells[2].append(note);
+   const s=sources.get(r.source),td=tr.insertCell();
+   if(s&&allowed.has(s.href)){const a=document.createElement('a');a.href=s.href;a.textContent=s.label;td.append(a);}
+   el('rows').append(tr);
+ }
+ el('more').hidden=filtered.length<=limit;
+ el('status').textContent=from&&to&&from>to?'Başlangıç tarihi bitişten sonra olamaz.':source&&sources.get(source)?.available===false?'Bu kaynak okunamadı.':!filtered.length?'Bu filtrelerle kayıt bulunamadı.':filtered.length+' kayıt · '+Math.min(limit,filtered.length)+' gösteriliyor';
+}
+async function load(){
+ el('refresh').disabled=true;el('status').textContent='Yükleniyor…';el('warnings').replaceChildren();el('rows').replaceChildren();loaded=false;el('more').hidden=true;
+ try{
+   const response=await fetch('/api/operation-history',{cache:'no-store'}),data=await response.json();
+   if(!Array.isArray(data.sources)||!Array.isArray(data.events))throw Error();
+   events=data.events;sources=new Map(data.sources.map(s=>[s.id,s]));
+   const prev=el('source').value;el('source').replaceChildren(new Option('Tümü',''));
+   for(const s of sources.values()){el('source').add(new Option(s.label,s.id));if(!s.available){const li=document.createElement('li');li.textContent=s.label+' okunamadı; diğer kaynakların sonuçları gösteriliyor.';el('warnings').append(li);}}
+   if(!response.ok)throw Error();
+   el('source').value=sources.has(prev)?prev:'';loaded=true;limit=50;render();
+ }catch{el('status').textContent='İşlem geçmişi şu an okunamadı. Tekrar yenileyebilirsin.';}
+ finally{el('refresh').disabled=false;}
+}
+for(const id of ['source','group','from','to'])el(id).addEventListener('input',()=>{limit=50;render();});
+el('more').onclick=()=>{limit+=50;render();};el('refresh').onclick=load;load();
+</script>
+</html>

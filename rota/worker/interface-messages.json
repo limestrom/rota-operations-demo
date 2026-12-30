@@ -1,0 +1,1352 @@
+{
+  "Anasayfa": [
+    "Home",
+    "Inicio",
+    "Início",
+    "ホーム",
+    "首页",
+    "Accueil",
+    "Startseite"
+  ],
+  "Gruplar": [
+    "Groups",
+    "Grupos",
+    "Grupos",
+    "グループ",
+    "团队",
+    "Groupes",
+    "Gruppen"
+  ],
+  "Bölge Girişi": [
+    "Regional visits",
+    "Visitas regionales",
+    "Visitas regionais",
+    "地域訪問",
+    "地区到访",
+    "Visites régionales",
+    "Regionale Besuche"
+  ],
+  "Transferler": [
+    "Transfers",
+    "Traslados",
+    "Traslados",
+    "送迎",
+    "接送",
+    "Transferts",
+    "Transfers"
+  ],
+  "Araç": [
+    "Fleet",
+    "Flota",
+    "Frota",
+    "車両",
+    "车辆",
+    "Flotte",
+    "Fuhrpark"
+  ],
+  "Kontratlar": [
+    "Contracts",
+    "Contratos",
+    "Contratos",
+    "契約",
+    "合同",
+    "Contrats",
+    "Verträge"
+  ],
+  "Ayarlar": [
+    "Settings",
+    "Configuración",
+    "Configurações",
+    "設定",
+    "设置",
+    "Paramètres",
+    "Einstellungen"
+  ],
+  "Site dili": [
+    "Site language",
+    "Idioma del sitio",
+    "Idioma do site",
+    "表示言語",
+    "界面语言",
+    "Langue du site",
+    "Anzeigesprache"
+  ],
+  "Ara": [
+    "Search",
+    "Buscar",
+    "Pesquisar",
+    "検索",
+    "搜索",
+    "Rechercher",
+    "Suchen"
+  ],
+  "Operasyon Kokpiti": [
+    "Operations hub",
+    "Centro de operaciones",
+    "Central de operações",
+    "運行管理",
+    "运营中心",
+    "Centre des opérations",
+    "Einsatzzentrale"
+  ],
+  "Teyit ve Saha": [
+    "Confirmations & fieldwork",
+    "Confirmaciones y operación en destino",
+    "Confirmações e operação em campo",
+    "確認・現地対応",
+    "确认与现场运营",
+    "Confirmations et terrain",
+    "Bestätigungen und Außendienst"
+  ],
+  "Vardiya Devri": [
+    "Shift handover",
+    "Entrega de turno",
+    "Passagem de turno",
+    "シフト引き継ぎ",
+    "交班",
+    "Passation de service",
+    "Schichtübergabe"
+  ],
+  "Grup Finansı": [
+    "Group finances",
+    "Finanzas de grupos",
+    "Finanças de grupos",
+    "グループの収支",
+    "团队财务",
+    "Finances des groupes",
+    "Gruppenfinanzen"
+  ],
+  "Grup Belgeleri": [
+    "Group documents",
+    "Documentos de grupos",
+    "Documentos de grupos",
+    "グループ書類",
+    "团队文档",
+    "Documents des groupes",
+    "Gruppendokumente"
+  ],
+  "Ekip": [
+    "Team",
+    "Equipo",
+    "Equipe",
+    "チーム",
+    "团队成员",
+    "Équipe",
+    "Team"
+  ],
+  "Saha Gelen Kutusu": [
+    "Field inbox",
+    "Bandeja de operación en destino",
+    "Caixa de entrada de campo",
+    "現地連絡受信箱",
+    "现场收件箱",
+    "Boîte de réception terrain",
+    "Außendienst-Postfach"
+  ],
+  "İşlem Geçmişi": [
+    "Activity history",
+    "Historial de actividad",
+    "Histórico de atividades",
+    "操作履歴",
+    "操作记录",
+    "Historique des opérations",
+    "Aktivitätsverlauf"
+  ],
+  "İş Takibi": [
+    "Task tracking",
+    "Seguimiento de tareas",
+    "Acompanhamento de tarefas",
+    "タスク管理",
+    "任务跟踪",
+    "Suivi des tâches",
+    "Aufgabenverfolgung"
+  ],
+  "Operasyon Asistanı": [
+    "Operations assistant",
+    "Asistente de operaciones",
+    "Assistente de operações",
+    "運行アシスタント",
+    "运营助手",
+    "Assistant des opérations",
+    "Einsatzassistent"
+  ],
+  "Kişisel Araçlar": [
+    "Personal tools",
+    "Herramientas personales",
+    "Ferramentas pessoais",
+    "個人用ツール",
+    "个人工具",
+    "Outils personnels",
+    "Persönliche Werkzeuge"
+  ],
+  "Geri Bildirim": [
+    "Feedback",
+    "Comentarios",
+    "Comentários",
+    "フィードバック",
+    "反馈",
+    "Commentaires",
+    "Feedback"
+  ],
+  "Veri Yönetimi": [
+    "Data management",
+    "Gestión de datos",
+    "Gestão de dados",
+    "データ管理",
+    "数据管理",
+    "Gestion des données",
+    "Datenverwaltung"
+  ],
+  "Operasyon & Veri": [
+    "Operations & data",
+    "Operaciones y datos",
+    "Operações e dados",
+    "運行とデータ",
+    "运营与数据",
+    "Opérations et données",
+    "Betrieb und Daten"
+  ],
+  "Kişisel Tercihler": [
+    "Personal preferences",
+    "Preferencias personales",
+    "Preferências pessoais",
+    "個人設定",
+    "个人偏好",
+    "Préférences personnelles",
+    "Persönliche Einstellungen"
+  ],
+  "Görünüm": [
+    "Appearance",
+    "Apariencia",
+    "Aparência",
+    "外観",
+    "外观",
+    "Apparence",
+    "Darstellung"
+  ],
+  "Bildirimler": [
+    "Notifications",
+    "Notificaciones",
+    "Notificações",
+    "通知",
+    "通知",
+    "Notifications",
+    "Benachrichtigungen"
+  ],
+  "Ekip ve Yetkiler": [
+    "Team & permissions",
+    "Equipo y permisos",
+    "Equipe e permissões",
+    "チームと権限",
+    "团队与权限",
+    "Équipe et autorisations",
+    "Team und Berechtigungen"
+  ],
+  "Bölge ve Turlar": [
+    "Regions & tours",
+    "Regiones y excursiones",
+    "Regiões e passeios",
+    "地域とツアー",
+    "地区与游览",
+    "Régions et excursions",
+    "Regionen und Touren"
+  ],
+  "Transfer ve Araç": [
+    "Transfers & fleet",
+    "Traslados y flota",
+    "Traslados e frota",
+    "送迎と車両",
+    "接送与车队",
+    "Transferts et flotte",
+    "Transfers und Fuhrpark"
+  ],
+  "Belgeler": [
+    "Documents",
+    "Documentos",
+    "Documentos",
+    "書類",
+    "文档",
+    "Documents",
+    "Dokumente"
+  ],
+  "İçe Aktar": [
+    "Import",
+    "Importar",
+    "Importar",
+    "インポート",
+    "导入",
+    "Importer",
+    "Importieren"
+  ],
+  "Dışa Aktar": [
+    "Export",
+    "Exportar",
+    "Exportar",
+    "エクスポート",
+    "导出",
+    "Exporter",
+    "Exportieren"
+  ],
+  "Kayıtları Düzenle": [
+    "Edit records",
+    "Editar registros",
+    "Editar registros",
+    "記録を編集",
+    "编辑记录",
+    "Modifier les enregistrements",
+    "Einträge bearbeiten"
+  ],
+  "Seçim Listeleri": [
+    "Selection lists",
+    "Listas de selección",
+    "Listas de seleção",
+    "選択リスト",
+    "选项列表",
+    "Listes de sélection",
+    "Auswahllisten"
+  ],
+  "Yedek ve Geri Yükleme": [
+    "Backup & restore",
+    "Copia y restauración",
+    "Backup e restauração",
+    "バックアップと復元",
+    "备份与恢复",
+    "Sauvegarde et restauration",
+    "Sicherung und Wiederherstellung"
+  ],
+  "Kaynak Durumu ve Geçmiş": [
+    "Source status & history",
+    "Estado e historial de fuentes",
+    "Status e histórico das fontes",
+    "データソースの状態と履歴",
+    "数据源状态与历史",
+    "État et historique des sources",
+    "Quellenstatus und Verlauf"
+  ],
+  "Kaynak Durumu": [
+    "Source status",
+    "Estado de las fuentes",
+    "Status das fontes",
+    "データソースの状態",
+    "数据源状态",
+    "État des sources",
+    "Quellenstatus"
+  ],
+  "Diğer araçlar": [
+    "Other tools",
+    "Otras herramientas",
+    "Outras ferramentas",
+    "その他のツール",
+    "其他工具",
+    "Autres outils",
+    "Weitere Werkzeuge"
+  ],
+  "Veri Araçları Tercihleri": [
+    "Data tool preferences",
+    "Preferencias de datos",
+    "Preferências de dados",
+    "データツールの設定",
+    "数据工具偏好",
+    "Préférences des outils de données",
+    "Einstellungen für Datenwerkzeuge"
+  ],
+  "Önizleme": [
+    "Preview",
+    "Vista previa",
+    "Prévia",
+    "プレビュー",
+    "预览",
+    "Aperçu",
+    "Vorschau"
+  ],
+  "Aktif önizleme rolü": [
+    "Preview role",
+    "Rol de vista previa",
+    "Função da prévia",
+    "プレビューの権限ロール",
+    "预览角色",
+    "Rôle de prévisualisation",
+    "Vorschaurolle"
+  ],
+  "Rol": [
+    "Role",
+    "Rol",
+    "Função",
+    "ロール",
+    "角色",
+    "Rôle",
+    "Rolle"
+  ],
+  "Toplu Düzenle": [
+    "Bulk edit",
+    "Edición masiva",
+    "Edição em lote",
+    "一括編集",
+    "批量编辑",
+    "Modification en masse",
+    "Sammelbearbeitung"
+  ],
+  "Hassas Dışa Aktar": [
+    "Export sensitive fields",
+    "Exportar datos sensibles",
+    "Exportar dados sensíveis",
+    "機密項目をエクスポート",
+    "导出敏感字段",
+    "Exporter les données sensibles",
+    "Sensible Daten exportieren"
+  ],
+  "Kayıt Sil": [
+    "Delete records",
+    "Eliminar registros",
+    "Excluir registros",
+    "記録を削除",
+    "删除记录",
+    "Supprimer des enregistrements",
+    "Einträge löschen"
+  ],
+  "Örneği sıfırla": [
+    "Reset example",
+    "Restablecer ejemplo",
+    "Redefinir exemplo",
+    "サンプルをリセット",
+    "重置示例",
+    "Réinitialiser l’exemple",
+    "Beispiel zurücksetzen"
+  ],
+  "Aylık Takvim": [
+    "Monthly calendar",
+    "Calendario mensual",
+    "Calendário mensal",
+    "月間カレンダー",
+    "月历",
+    "Calendrier mensuel",
+    "Monatskalender"
+  ],
+  "Aylık Tur Programı": [
+    "Monthly tour schedule",
+    "Programa mensual de circuitos",
+    "Programação mensal de circuitos",
+    "月間ツアー日程",
+    "月度行程",
+    "Programme mensuel des circuits",
+    "Monatlicher Tourenplan"
+  ],
+  "Günlük Operasyon Akışı": [
+    "Daily operations",
+    "Operación diaria",
+    "Operação diária",
+    "本日の運行",
+    "每日运营",
+    "Opérations du jour",
+    "Tagesbetrieb"
+  ],
+  "Ayın operasyonları": [
+    "Operations this month",
+    "Operaciones del mes",
+    "Operações do mês",
+    "今月の運行",
+    "本月运营",
+    "Opérations du mois",
+    "Monatliche Einsätze"
+  ],
+  "7 Günlük Hareket Dağılımı": [
+    "7-day activity breakdown",
+    "Actividad de los próximos 7 días",
+    "Atividade dos próximos 7 dias",
+    "7日間の運行内訳",
+    "七天活动分布",
+    "Répartition des activités sur 7 jours",
+    "Aktivitätsübersicht für 7 Tage"
+  ],
+  "Operasyon özeti": [
+    "Operations overview",
+    "Resumen de operaciones",
+    "Resumo de operações",
+    "運行概要",
+    "运营概览",
+    "Vue d’ensemble des opérations",
+    "Einsatzübersicht"
+  ],
+  "Operasyon takvimi": [
+    "Operations calendar",
+    "Calendario de operaciones",
+    "Calendário de operações",
+    "運行カレンダー",
+    "运营日历",
+    "Calendrier des opérations",
+    "Einsatzkalender"
+  ],
+  "Bölge Girişleri ve Opsiyonel Turlar": [
+    "Regional visits & optional tours",
+    "Visitas regionales y excursiones opcionales",
+    "Visitas regionais e passeios opcionais",
+    "地域訪問とオプショナルツアー",
+    "地区到访与自选游览",
+    "Visites régionales et excursions facultatives",
+    "Regionale Besuche und optionale Touren"
+  ],
+  "Sadece Balon": [
+    "Balloon only",
+    "Solo globo",
+    "Somente balão",
+    "熱気球のみ",
+    "仅热气球",
+    "Montgolfière uniquement",
+    "Nur Ballonfahrt"
+  ],
+  "Sadece Chios": [
+    "Chios only",
+    "Solo Quíos",
+    "Somente Quios",
+    "キオス島のみ",
+    "仅希俄斯岛",
+    "Chios uniquement",
+    "Nur Chios"
+  ],
+  "Takvim": [
+    "Calendar",
+    "Calendario",
+    "Calendário",
+    "カレンダー",
+    "日历",
+    "Calendrier",
+    "Kalender"
+  ],
+  "Takvimi büyüt": [
+    "Expand calendar",
+    "Ampliar calendario",
+    "Ampliar calendário",
+    "カレンダーを拡大",
+    "展开日历",
+    "Agrandir le calendrier",
+    "Kalender vergrößern"
+  ],
+  "Liste": [
+    "List",
+    "Lista",
+    "Lista",
+    "一覧",
+    "列表",
+    "Liste",
+    "Liste"
+  ],
+  "Araç Operasyon": [
+    "Fleet operations",
+    "Operaciones de flota",
+    "Operações de frota",
+    "車両運行",
+    "车队运营",
+    "Gestion de la flotte",
+    "Fuhrparkbetrieb"
+  ],
+  "Araçlar": [
+    "Vehicles",
+    "Vehículos",
+    "Veículos",
+    "車両一覧",
+    "车辆列表",
+    "Véhicules",
+    "Fahrzeuge"
+  ],
+  "Çizelge": [
+    "Schedule",
+    "Cronograma",
+    "Cronograma",
+    "スケジュール",
+    "排班表",
+    "Planning",
+    "Einsatzplan"
+  ],
+  "Çakışma": [
+    "Conflict",
+    "Conflicto",
+    "Conflito",
+    "重複",
+    "冲突",
+    "Conflit",
+    "Überschneidung"
+  ],
+  "Gruba araç ata": [
+    "Assign vehicle to group",
+    "Asignar vehículo al grupo",
+    "Atribuir veículo ao grupo",
+    "車両をグループに割り当て",
+    "为团队分配车辆",
+    "Affecter un véhicule au groupe",
+    "Der Gruppe ein Fahrzeug zuweisen"
+  ],
+  "+ Yeni iş": [
+    "+ New job",
+    "+ Nuevo servicio",
+    "+ Novo serviço",
+    "+ 新規業務",
+    "+ 新建任务",
+    "+ Nouvelle mission",
+    "+ Neuer Auftrag"
+  ],
+  "+ Yeni transfer": [
+    "+ New transfer",
+    "+ Nuevo traslado",
+    "+ Novo traslado",
+    "+ 新規送迎",
+    "+ 新建接送",
+    "+ Nouveau transfert",
+    "+ Neuer Transfer"
+  ],
+  "Transfer ekle": [
+    "Add transfer",
+    "Añadir traslado",
+    "Adicionar traslado",
+    "送迎を追加",
+    "添加接送",
+    "Ajouter un transfert",
+    "Transfer hinzufügen"
+  ],
+  "Geliş": [
+    "Arrival",
+    "Llegada",
+    "Chegada",
+    "到着",
+    "抵达",
+    "Arrivée",
+    "Ankunft"
+  ],
+  "Dönüş": [
+    "Departure",
+    "Salida",
+    "Saída",
+    "出発",
+    "出发",
+    "Départ",
+    "Abreise"
+  ],
+  "Gece transferleri": [
+    "Night transfers",
+    "Traslados nocturnos",
+    "Traslados noturnos",
+    "夜間送迎",
+    "夜间接送",
+    "Transferts de nuit",
+    "Nachttransfers"
+  ],
+  "Program ve saha": [
+    "Schedule & fieldwork",
+    "Programa y operación en destino",
+    "Programação e operação em campo",
+    "日程と現地対応",
+    "行程与现场运营",
+    "Programme et terrain",
+    "Programm und Außendienst"
+  ],
+  "Uçuş kodu": [
+    "Flight number",
+    "Número de vuelo",
+    "Número do voo",
+    "便名",
+    "航班号",
+    "Numéro de vol",
+    "Flugnummer"
+  ],
+  "Uçuş tarihi": [
+    "Flight date",
+    "Fecha de vuelo",
+    "Data do voo",
+    "搭乗日",
+    "航班日期",
+    "Date du vol",
+    "Flugdatum"
+  ],
+  "Uçuş saati": [
+    "Flight time",
+    "Hora de vuelo",
+    "Horário do voo",
+    "フライト時刻",
+    "航班时间",
+    "Heure du vol",
+    "Flugzeit"
+  ],
+  "Karşılayan": [
+    "Meet & greet",
+    "Responsable de recepción",
+    "Responsável pela recepção",
+    "出迎え担当",
+    "接机负责人",
+    "Responsable de l’accueil",
+    "Empfangsperson"
+  ],
+  "Alış noktası": [
+    "Pickup point",
+    "Punto de recogida",
+    "Ponto de embarque",
+    "乗車場所",
+    "上车地点",
+    "Lieu de prise en charge",
+    "Abholort"
+  ],
+  "Bırakış noktası": [
+    "Drop-off point",
+    "Punto de destino",
+    "Ponto de desembarque",
+    "降車場所",
+    "下车地点",
+    "Lieu de dépose",
+    "Zielort"
+  ],
+  "Yolcu sayısı": [
+    "Passenger count",
+    "Cantidad de pasajeros",
+    "Número de passageiros",
+    "乗客数",
+    "乘客人数",
+    "Nombre de passagers",
+    "Fahrgastzahl"
+  ],
+  "Transfer notu": [
+    "Transfer note",
+    "Nota del traslado",
+    "Observação do traslado",
+    "送迎メモ",
+    "接送备注",
+    "Note du transfert",
+    "Transfernotiz"
+  ],
+  "Grup": [
+    "Group",
+    "Grupo",
+    "Grupo",
+    "グループ",
+    "团队",
+    "Groupe",
+    "Gruppe"
+  ],
+  "Grup ara": [
+    "Search groups",
+    "Buscar grupos",
+    "Pesquisar grupos",
+    "グループを検索",
+    "搜索团队",
+    "Rechercher un groupe",
+    "Gruppe suchen"
+  ],
+  "Grup ekle": [
+    "Add group",
+    "Añadir grupo",
+    "Adicionar grupo",
+    "グループを追加",
+    "添加团队",
+    "Ajouter un groupe",
+    "Gruppe hinzufügen"
+  ],
+  "Yeni Grup": [
+    "New group",
+    "Nuevo grupo",
+    "Novo grupo",
+    "新規グループ",
+    "新建团队",
+    "Nouveau groupe",
+    "Neue Gruppe"
+  ],
+  "Grubu Düzenle": [
+    "Edit group",
+    "Editar grupo",
+    "Editar grupo",
+    "グループを編集",
+    "编辑团队",
+    "Modifier le groupe",
+    "Gruppe bearbeiten"
+  ],
+  "Grup kodu": [
+    "Group code",
+    "Código de grupo",
+    "Código do grupo",
+    "グループコード",
+    "团队编号",
+    "Code du groupe",
+    "Gruppencode"
+  ],
+  "Grup adı": [
+    "Group name",
+    "Nombre del grupo",
+    "Nome do grupo",
+    "グループ名",
+    "团队名称",
+    "Nom du groupe",
+    "Gruppenname"
+  ],
+  "Grup adı veya kodu": [
+    "Group name or code",
+    "Nombre o código del grupo",
+    "Nome ou código do grupo",
+    "グループ名またはコード",
+    "团队名称或编号",
+    "Nom ou code du groupe",
+    "Gruppenname oder -code"
+  ],
+  "Grup, acente veya rehber ara": [
+    "Search group, agency or guide",
+    "Buscar grupo, agencia o guía",
+    "Pesquisar grupo, agência ou guia",
+    "グループ・旅行会社・ガイドを検索",
+    "搜索团队、旅行社或导游",
+    "Rechercher un groupe, une agence ou un guide",
+    "Gruppe, Agentur oder Reiseleitung suchen"
+  ],
+  "Acente": [
+    "Agency",
+    "Agencia",
+    "Agência",
+    "旅行会社",
+    "旅行社",
+    "Agence",
+    "Agentur"
+  ],
+  "Rehber": [
+    "Guide",
+    "Guía",
+    "Guia",
+    "ガイド",
+    "导游",
+    "Guide",
+    "Reiseleitung"
+  ],
+  "Sorumlu": [
+    "Coordinator",
+    "Responsable",
+    "Responsável",
+    "担当者",
+    "负责人",
+    "Responsable",
+    "Zuständige Person"
+  ],
+  "Hazırlık": [
+    "Preparation",
+    "Preparación",
+    "Preparação",
+    "準備",
+    "准备",
+    "Préparation",
+    "Vorbereitung"
+  ],
+  "Hazır": [
+    "Ready",
+    "Listo",
+    "Pronto",
+    "準備完了",
+    "已就绪",
+    "Prêt",
+    "Bereit"
+  ],
+  "Durum": [
+    "Status",
+    "Estado",
+    "Status",
+    "ステータス",
+    "状态",
+    "Statut",
+    "Status"
+  ],
+  "Hizmet": [
+    "Service",
+    "Servicio",
+    "Serviço",
+    "サービス",
+    "服务",
+    "Prestation",
+    "Leistung"
+  ],
+  "Hizmet günü": [
+    "Service date",
+    "Fecha del servicio",
+    "Data do serviço",
+    "サービス日",
+    "服务日期",
+    "Date de prestation",
+    "Leistungsdatum"
+  ],
+  "Oteller": [
+    "Hotels",
+    "Hoteles",
+    "Hotéis",
+    "ホテル一覧",
+    "酒店列表",
+    "Hôtels",
+    "Hotels"
+  ],
+  "Otel": [
+    "Hotel",
+    "Hotel",
+    "Hotel",
+    "ホテル",
+    "酒店",
+    "Hôtel",
+    "Hotel"
+  ],
+  "Uçuşlar": [
+    "Flights",
+    "Vuelos",
+    "Voos",
+    "フライト",
+    "航班",
+    "Vols",
+    "Flüge"
+  ],
+  "Tur Programı": [
+    "Itinerary",
+    "Itinerario",
+    "Itinerário",
+    "ツアー日程",
+    "旅游行程",
+    "Itinéraire",
+    "Reiseverlauf"
+  ],
+  "Opsiyonel Turlar": [
+    "Optional tours",
+    "Excursiones opcionales",
+    "Passeios opcionais",
+    "オプショナルツアー",
+    "自选游览",
+    "Excursions facultatives",
+    "Optionale Touren"
+  ],
+  "Restoranlar": [
+    "Restaurants",
+    "Restaurantes",
+    "Restaurantes",
+    "レストラン",
+    "餐厅",
+    "Restaurants",
+    "Restaurants"
+  ],
+  "Restoranı düzenle": [
+    "Edit restaurant",
+    "Editar restaurante",
+    "Editar restaurante",
+    "レストランを編集",
+    "编辑餐厅",
+    "Modifier le restaurant",
+    "Restaurant bearbeiten"
+  ],
+  "+ Restoran kontratı": [
+    "+ Restaurant contract",
+    "+ Contrato de restaurante",
+    "+ Contrato de restaurante",
+    "+ レストラン契約",
+    "+ 餐厅合同",
+    "+ Contrat restaurant",
+    "+ Restaurantvertrag"
+  ],
+  "+ Otel kontratı": [
+    "+ Hotel contract",
+    "+ Contrato de hotel",
+    "+ Contrato de hotel",
+    "+ ホテル契約",
+    "+ 酒店合同",
+    "+ Contrat hôtel",
+    "+ Hotelvertrag"
+  ],
+  "Menü adı": [
+    "Menu name",
+    "Nombre del menú",
+    "Nome do menu",
+    "メニュー名",
+    "菜单名称",
+    "Nom du menu",
+    "Menüname"
+  ],
+  "Oda tipi": [
+    "Room type",
+    "Tipo de habitación",
+    "Tipo de quarto",
+    "客室タイプ",
+    "房型",
+    "Type de chambre",
+    "Zimmertyp"
+  ],
+  "Kişi başı fiyat": [
+    "Price per person",
+    "Precio por persona",
+    "Preço por pessoa",
+    "1名あたりの料金",
+    "每人价格",
+    "Prix par personne",
+    "Preis pro Person"
+  ],
+  "Para birimi": [
+    "Currency",
+    "Moneda",
+    "Moeda",
+    "通貨",
+    "币种",
+    "Devise",
+    "Währung"
+  ],
+  "Geçerlilik başlangıcı": [
+    "Valid from",
+    "Válido desde",
+    "Válido a partir de",
+    "有効開始日",
+    "生效日期",
+    "Valable à partir du",
+    "Gültig ab"
+  ],
+  "Geçerlilik bitişi": [
+    "Valid until",
+    "Válido hasta",
+    "Válido até",
+    "有効期限",
+    "有效期至",
+    "Valable jusqu’au",
+    "Gültig bis"
+  ],
+  "Bugün": [
+    "Today",
+    "Hoy",
+    "Hoje",
+    "今日",
+    "今天",
+    "Aujourd’hui",
+    "Heute"
+  ],
+  "Yarın": [
+    "Tomorrow",
+    "Mañana",
+    "Amanhã",
+    "明日",
+    "明天",
+    "Demain",
+    "Morgen"
+  ],
+  "Bu ay": [
+    "This month",
+    "Este mes",
+    "Este mês",
+    "今月",
+    "本月",
+    "Ce mois-ci",
+    "Diesen Monat"
+  ],
+  "Ay": [
+    "Month",
+    "Mes",
+    "Mês",
+    "月",
+    "月份",
+    "Mois",
+    "Monat"
+  ],
+  "Ay seç": [
+    "Select month",
+    "Seleccionar mes",
+    "Selecionar mês",
+    "月を選択",
+    "选择月份",
+    "Sélectionner un mois",
+    "Monat auswählen"
+  ],
+  "Tümü": [
+    "All",
+    "Todo",
+    "Todos",
+    "すべて",
+    "全部",
+    "Tout",
+    "Alle"
+  ],
+  "Giriş tarihi": [
+    "Check-in date",
+    "Fecha de entrada",
+    "Data de entrada",
+    "チェックイン日",
+    "入住日期",
+    "Date d’arrivée à l’hôtel",
+    "Check-in-Datum"
+  ],
+  "Kayıt ara": [
+    "Search records",
+    "Buscar registros",
+    "Pesquisar registros",
+    "記録を検索",
+    "搜索记录",
+    "Rechercher des enregistrements",
+    "Einträge suchen"
+  ],
+  "Kayıt ekle": [
+    "Add record",
+    "Añadir registro",
+    "Adicionar registro",
+    "記録を追加",
+    "添加记录",
+    "Ajouter un enregistrement",
+    "Eintrag hinzufügen"
+  ],
+  "Filtreler": [
+    "Filters",
+    "Filtros",
+    "Filtros",
+    "フィルター",
+    "筛选",
+    "Filtres",
+    "Filter"
+  ],
+  "Diğer filtreler": [
+    "More filters",
+    "Más filtros",
+    "Mais filtros",
+    "その他のフィルター",
+    "更多筛选",
+    "Autres filtres",
+    "Weitere Filter"
+  ],
+  "Filtreleri temizle": [
+    "Clear filters",
+    "Borrar filtros",
+    "Limpar filtros",
+    "フィルターを解除",
+    "清除筛选",
+    "Effacer les filtres",
+    "Filter zurücksetzen"
+  ],
+  "Daha fazla göster": [
+    "Show more",
+    "Mostrar más",
+    "Mostrar mais",
+    "さらに表示",
+    "显示更多",
+    "Afficher plus",
+    "Mehr anzeigen"
+  ],
+  "Kaydet": [
+    "Save",
+    "Guardar",
+    "Salvar",
+    "保存",
+    "保存",
+    "Enregistrer",
+    "Speichern"
+  ],
+  "Ayarları kaydet": [
+    "Save settings",
+    "Guardar configuración",
+    "Salvar configurações",
+    "設定を保存",
+    "保存设置",
+    "Enregistrer les paramètres",
+    "Einstellungen speichern"
+  ],
+  "Kapat": [
+    "Close",
+    "Cerrar",
+    "Fechar",
+    "閉じる",
+    "关闭",
+    "Fermer",
+    "Schließen"
+  ],
+  "Vazgeç": [
+    "Cancel",
+    "Cancelar",
+    "Cancelar",
+    "キャンセル",
+    "取消",
+    "Annuler",
+    "Abbrechen"
+  ],
+  "Düzenle": [
+    "Edit",
+    "Editar",
+    "Editar",
+    "編集",
+    "编辑",
+    "Modifier",
+    "Bearbeiten"
+  ],
+  "Ekle": [
+    "Add",
+    "Añadir",
+    "Adicionar",
+    "追加",
+    "添加",
+    "Ajouter",
+    "Hinzufügen"
+  ],
+  "Sil": [
+    "Delete",
+    "Eliminar",
+    "Excluir",
+    "削除",
+    "删除",
+    "Supprimer",
+    "Löschen"
+  ],
+  "Arşivle": [
+    "Archive",
+    "Archivar",
+    "Arquivar",
+    "アーカイブに移動",
+    "归档",
+    "Archiver",
+    "Archivieren"
+  ],
+  "Arşivden çıkar": [
+    "Unarchive",
+    "Desarchivar",
+    "Desarquivar",
+    "アーカイブから戻す",
+    "取消归档",
+    "Désarchiver",
+    "Archivierung aufheben"
+  ],
+  "Tekrar dene": [
+    "Try again",
+    "Reintentar",
+    "Tentar novamente",
+    "再試行",
+    "重试",
+    "Réessayer",
+    "Erneut versuchen"
+  ],
+  "Dosyayı indir": [
+    "Download file",
+    "Descargar archivo",
+    "Baixar arquivo",
+    "ファイルをダウンロード",
+    "下载文件",
+    "Télécharger le fichier",
+    "Datei herunterladen"
+  ],
+  "Boş şablon": [
+    "Blank template",
+    "Plantilla en blanco",
+    "Modelo em branco",
+    "空のテンプレート",
+    "空白模板",
+    "Modèle vierge",
+    "Leere Vorlage"
+  ],
+  "Yazdır / PDF kaydet": [
+    "Print / save PDF",
+    "Imprimir / guardar PDF",
+    "Imprimir / salvar PDF",
+    "印刷・PDF保存",
+    "打印或保存为 PDF",
+    "Imprimer ou enregistrer en PDF",
+    "Drucken oder als PDF speichern"
+  ],
+  "Ayarlar’a dön": [
+    "Back to settings",
+    "Volver a configuración",
+    "Voltar às configurações",
+    "設定に戻る",
+    "返回设置",
+    "Retour aux paramètres",
+    "Zurück zu den Einstellungen"
+  ],
+  "Tema": [
+    "Theme",
+    "Tema",
+    "Tema",
+    "テーマ",
+    "主题",
+    "Thème",
+    "Farbschema"
+  ],
+  "Yoğunluk": [
+    "Density",
+    "Densidad",
+    "Densidade",
+    "表示間隔",
+    "显示密度",
+    "Densité d’affichage",
+    "Anzeigedichte"
+  ],
+  "Temayı değiştir": [
+    "Change theme",
+    "Cambiar tema",
+    "Alterar tema",
+    "テーマを変更",
+    "切换主题",
+    "Changer le thème",
+    "Farbschema ändern"
+  ],
+  "Ana menü": [
+    "Main menu",
+    "Menú principal",
+    "Menu principal",
+    "メインメニュー",
+    "主菜单",
+    "Menu principal",
+    "Hauptmenü"
+  ],
+  "Açık tema": [
+    "Light theme",
+    "Tema claro",
+    "Tema claro",
+    "ライトテーマ",
+    "浅色主题",
+    "Thème clair",
+    "Helles Farbschema"
+  ],
+  "Koyu tema": [
+    "Dark theme",
+    "Tema oscuro",
+    "Tema escuro",
+    "ダークテーマ",
+    "深色主题",
+    "Thème sombre",
+    "Dunkles Farbschema"
+  ],
+  "Operasyon ve Veri": [
+    "Operations & data",
+    "Operaciones y datos",
+    "Operações e dados",
+    "運行とデータ",
+    "运营与数据",
+    "Opérations et données",
+    "Betrieb und Daten"
+  ],
+  "OPERASYON KOKPİTİ": [
+    "Operations hub",
+    "Centro de operaciones",
+    "Central de operações",
+    "運行管理",
+    "运营中心",
+    "CENTRE DES OPÉRATIONS",
+    "EINSATZZENTRALE"
+  ],
+  "Ayarlar bölümleri": [
+    "Settings sections",
+    "Secciones de configuración",
+    "Seções de configurações",
+    "設定項目",
+    "设置分类",
+    "Rubriques des paramètres",
+    "Einstellungsbereiche"
+  ],
+  "Ayar ara": [
+    "Search settings",
+    "Buscar configuración",
+    "Pesquisar configurações",
+    "設定を検索",
+    "搜索设置",
+    "Rechercher un paramètre",
+    "Einstellungen durchsuchen"
+  ],
+  "İçe aktar, kayıtları düzenle veya dışa aktar.": [
+    "Import, edit or export records.",
+    "Importa, edita o exporta registros.",
+    "Importe, edite ou exporte registros.",
+    "記録のインポート・編集・エクスポートができます。",
+    "导入、编辑或导出记录。",
+    "Importez, modifiez ou exportez des enregistrements.",
+    "Einträge importieren, bearbeiten oder exportieren."
+  ],
+  "Varsayılanlarını belirle, verilerini yönet ve Rota’yı kendi çalışma düzenine göre ayarla.": [
+    "Set defaults, manage data and make Rota work your way.",
+    "Define valores predeterminados, gestiona tus datos y adapta Rota a tu trabajo.",
+    "Defina padrões, gerencie seus dados e adapte o Rota ao seu trabalho.",
+    "既定値を指定し、データを管理して、Rotaを業務に合わせて設定できます。",
+    "设置默认值、管理数据，让 Rota 适应你的工作流程。",
+    "Définissez les valeurs par défaut, gérez vos données et adaptez Rota à votre façon de travailler.",
+    "Legen Sie Standardwerte fest, verwalten Sie Ihre Daten und passen Sie Rota an Ihre Arbeitsweise an."
+  ]
+}

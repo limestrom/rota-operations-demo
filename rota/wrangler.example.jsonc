@@ -1,0 +1,15 @@
+{
+  "name": "rota-v123-demo",
+  "main": "standalone/cloudflare.mjs",
+  "compatibility_date": "2026-12-28",
+  "workers_dev": true,
+  "build": { "command": "npm run build" },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "rota-v123-demo",
+      "database_id": "REPLACE_WITH_YOUR_D1_DATABASE_ID",
+      "migrations_dir": "migrations"
+    }
+  ]
+}

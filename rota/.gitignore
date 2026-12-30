@@ -1,0 +1,12 @@
+dist/
+site.tar.gz
+
+/cockpit/node_modules/
+
+/cockpit/node_modules
+
+.rota-data/
+.dev.vars*
+.env*
+wrangler.jsonc
+node_modules/

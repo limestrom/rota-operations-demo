@@ -1,0 +1,69 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Rota · Kişisel araçlar</title><style>
+:root{font:100%/1.5 system-ui,sans-serif;color:#252219;background:#f6f4ef}*{box-sizing:border-box}main{max-width:64rem;margin:auto;padding:clamp(1rem,3vw,1.85rem)}h1{line-height:1.1;font-size:clamp(1.85rem,5vw,2.55rem);margin:.55rem 0}h2,h3{margin:.1rem 0 .6rem}p{margin:.4rem 0 .65rem}.muted{color:#5c5548}a{color:#1b5fb8}nav,.actions{display:flex;gap:.6rem;flex-wrap:wrap;margin:.7rem 0}.panel,.item{background:#fff;border:1px solid #e1dbd0;border-radius:.9rem;padding:1rem;margin:1rem 0}.item{padding:.65rem .8rem;margin:.55rem 0;background:#faf9f6}.grid{display:grid;gap:.7rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr))}input,select,button{font:inherit;color:inherit}label{display:grid;gap:.25rem;margin-bottom:.7rem}input,select{width:100%;min-height:2.65rem;border:1px solid #918673;border-radius:.55rem;background:#fff;padding:.55rem}button{padding:.42rem .7rem;min-height:2.65rem;border:1px solid #766d5e;border-radius:.6rem;background:#fff;cursor:pointer}button[type=submit]{background:#29251e;color:#fff}button:disabled{opacity:.63;cursor:wait}:focus-visible{outline:3px solid #1b5fb8;outline-offset:3px}.status{min-height:1.5rem}.bad{color:#94291a}.due{border-left:4px solid #a05311;background:#fff3df}.item strong{overflow-wrap:anywhere}.history{padding-left:1.2rem}.history li{margin:.5rem 0;overflow-wrap:anywhere}.sr{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}[hidden]{display:none!important}
+</style></head><body><main><header><a href="/">Rota · Bugün</a><h1>Kişisel araçlar</h1><p class="muted">Favorilerin, hatırlatıcıların ve bu alandaki son işlemlerin. Yalnız kendi hesabında görünür.</p>
+<nav aria-label="Kişisel araç bölümleri"><a href="#hatirlatma">Hatırlatıcılar</a><a href="#favori">Favoriler</a><a href="#gecmis">Geçmiş</a></nav></header>
+<p id="status" class="status" role="status" aria-live="polite"></p><div id="content" hidden>
+<section class="panel" id="hatirlatma"><h2>Hatırlatıcılar</h2><p id="due-count"></p><p class="muted">Saatler İstanbul saatidir. Vadesi gelen kayıtlar bu ekranda görünür; telefon bildirimi veya mesaj gönderilmez.</p>
+<form id="reminder-form"><label>Hatırlatıcı başlığı<input name="title" maxlength="130" required></label><div class="grid"><label>Tarih<input name="date" type="date" required></label><label>Saat<input name="time" type="time" required></label><label>İlgili grup (isteğe bağlı)<select name="group"></select></label></div><button type="submit">Hatırlatıcı ekle</button></form>
+<div id="reminders"></div></section>
+<section class="panel" id="favori"><h2>Favoriler</h2><form id="favorite-form"><div class="grid">
+<label>Rota alanı<select name="destination" required></select></label><label id="favorite-group">İlgili grup (isteğe bağlı)<select name="group"></select></label>
+</div><button type="submit">Favori ekle</button></form><div id="favorites"></div></section>
+<section class="panel" id="gecmis"><h2>Kişisel işlem geçmişi</h2><p class="muted">Yalnız bu sayfadaki son 150 değişiklik. Ortak operasyon kayıtlarının geçmişi değildir.</p><ol id="history" class="history"></ol></section></div></main><script>
+const $=id=>document.getElementById(id),route='/api/rota-personal-tools';
+const rf=$('reminder-form'),ff=$('favorite-form');
+let data=null,busy=false;
+const node=(tag,text,cl)=>{const n=document.createElement(tag);if(text!=null)n.textContent=text;if(cl)n.className=cl;return n;};
+const msg=(t,error=false)=>{$('status').textContent=t;$('status').classList.toggle('bad',error);};
+const date=s=>new Date(s).toLocaleString('tr-TR',{timeZone:'Europe/Istanbul'});
+const btn=(text,fn)=>{const n=node('button',text);n.type='button';n.onclick=fn;return n;};
+function options(select,rows){const value=select.value;select.replaceChildren(new Option('Grup yok',''),...rows.map(g=>new Option(g.name+(g.arrival?' · '+g.arrival:''),g.id)));if(rows.some(g=>String(g.id)===value))select.value=value;}
+function scope(){const d=data.destinations.find(x=>x.id===ff.elements.destination.value);$('favorite-group').hidden=!d?.scope;ff.elements.group.disabled=!d?.scope;if(!d?.scope)ff.elements.group.value='';}
+ff.elements.destination.onchange=scope;
+async function api(body){
+  const r=await fetch(route,body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{cache:'no-store'});
+  const d=await r.json();if(!r.ok)throw Error(d.error||'Kayıtlar okunamadı.');return d;
+}
+function localDue(item){return !item.done&&Date.now()>=item.dueAt;}
+function render(){
+  const ordered=[...data.reminders].sort((a,b)=>Number(a.done)-Number(b.done)||a.dueAt-b.dueAt);
+  $('due-count').textContent=ordered.filter(localDue).length+' vadesi gelen açık hatırlatıcı';
+  const rs=$('reminders');rs.replaceChildren();
+  if(!ordered.length)rs.append(node('p','Henüz hatırlatıcı yok.','muted'));
+  for(const r of ordered){
+    const a=node('article',null,'item'+(localDue(r)?' due':''));
+    a.append(node('strong',r.title),node('p',[r.date+' '+r.time,r.groupName,r.done?'Tamamlandı':localDue(r)?'Vadesi geldi':'Bekliyor'].filter(Boolean).join(' · '),'muted'));
+    const actions=node('div',null,'actions');
+    actions.append(btn(r.done?'Yeniden aç':'Tamamlandı işaretle',()=>send({action:'reminder-status',id:r.id,done:!r.done})),
+      btn('Hatırlatıcıyı kaldır',()=>{if(confirm('Hatırlatıcı kaldırılsın mı?'))send({action:'reminder-remove',id:r.id});}));
+    a.append(actions);rs.append(a);
+  }
+  const fs=$('favorites');fs.replaceChildren();if(!data.favorites.length)fs.append(node('p','Henüz favori yok.','muted'));
+  for(const r of data.favorites){
+    const a=node('article',null,'item');
+    if(r.url){const l=node('a',r.title);l.href=r.url;a.append(l);}else a.append(node('strong',r.title));
+    const actions=node('div',null,'actions');actions.append(btn('Favoriden çıkar',()=>send({action:'favorite-remove',id:r.id})));a.append(actions);fs.append(a);
+  }
+  $('history').replaceChildren(...(data.history.length?data.history.map(h=>node('li',date(h.at)+' · '+h.event+' · '+h.detail)):[node('li','Henüz kişisel işlem yok.','muted')]));
+}
+async function send(body){
+  if(!data||busy)return false;busy=true;
+  for(const b of document.querySelectorAll('button'))b.disabled=true;
+  try{data=await api({...body,revision:data.revision});render();msg('Kişisel kayıt güncellendi.');return true;}
+  catch(e){msg(e.message,true);return false;}
+  finally{busy=false;for(const b of document.querySelectorAll('button'))b.disabled=false;}
+}
+rf.onsubmit=async e=>{
+  e.preventDefault();const b=Object.fromEntries(new FormData(rf));b.group=b.group?Number(b.group):null;
+  if(await send({...b,action:'reminder-add'}))rf.reset();
+};
+ff.onsubmit=async e=>{
+  e.preventDefault();const b=Object.fromEntries(new FormData(ff));b.group=b.group?Number(b.group):null;
+  if(await send({...b,action:'favorite-add'})){ff.reset();scope();}
+};
+api().then(d=>{
+  data=d;options(rf.elements.group,d.groups);options(ff.elements.group,d.groups);
+  ff.elements.destination.replaceChildren(...d.destinations.map(x=>new Option(x.label,x.id)));scope();$('content').hidden=false;render();
+  setInterval(()=>{if(document.visibilityState==='visible'&&!busy)$('due-count').textContent=data.reminders.filter(localDue).length+' vadesi gelen açık hatırlatıcı';},30000);
+}).catch(e=>msg(e.message,true));
+</script></body></html>

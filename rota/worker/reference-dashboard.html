@@ -1,0 +1,17 @@
+<section id="referenceDashboard" class="rd-dashboard" aria-label="Operasyon anasayfası">
+  <div class="rd-hero" aria-hidden="true"></div>
+  <div class="rd-inner">
+    <div class="rd-heading"><div><span class="rd-eyebrow">OPERASYON KOKPİTİ</span><h1>Operasyon özeti</h1><p id="rdDayTitle" aria-live="polite"></p></div>
+      <div class="rd-date-tools"><label>Operasyon ayı <input type="month" id="rdMonth" aria-label="Anasayfa operasyon ayı"></label><button type="button" id="rdToday">Bugün</button></div>
+    </div>
+    <section class="rd-kpis" id="rdKpis" aria-label="Operasyon göstergeleri"></section>
+    <div class="rd-board">
+      <section class="rd-panel rd-calendar"><header><div><h2 id="rdCalTitle">Operasyon takvimi</h2><p>Operasyon Takvimi &amp; Zaman Çizelgesi</p></div><div role="group" aria-label="Takvim görünümü" class="rd-segment">
+        <button type="button" id="rdCalendarMode" aria-pressed="true">Aylık Takvim</button><button type="button" id="rdGanttMode" aria-pressed="false">7 Günlük Gantt</button>
+      </div></header><div id="rdCalendar"></div></section>
+      <section class="rd-panel rd-live"><header><div><h2>Günlük Operasyon Akışı</h2><p id="rdTimelineDate">İstanbul saati</p></div><a href="/transferler">Transferler</a></header><div id="rdTimeline" class="rd-timeline"></div></section>
+        <section class="rd-panel"><header><div><h2>7 Günlük Hareket Dağılımı</h2><p>Geliş · Dönüş · Otel</p></div></header><div id="rdWeek"></div></section>
+        <section class="rd-panel"><header><div><h2>Bölge Girişleri ve Opsiyonel Turlar</h2><p id="rdRegionMonth"></p></div></header><div id="rdRegionTours"></div></section>
+    </div>
+  </div>
+</section>

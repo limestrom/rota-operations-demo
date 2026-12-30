@@ -1,0 +1,27 @@
+<section id="fleet" class="fleet-live" hidden><div class="page-wrap">
+    <section class="header-top">
+      <div class="header-left">
+        <h1 class="page-title">Araç Operasyon</h1>
+        <div class="view-tabs" role="tablist" aria-label="Araç görünümü">
+          <button class="v-tab active" role="tab" data-view="today" onclick="rotaFleet.setView('today')">Bugün</button>
+          <button class="v-tab" role="tab" data-view="schedule" onclick="rotaFleet.setView('schedule')">Çizelge</button>
+          <button class="v-tab" role="tab" data-view="groups" onclick="rotaFleet.setView('groups')">Gruplar</button>
+        </div>
+      </div>
+      <div class="actions-row">
+        <button class="btn-mini primary" type="button" onclick="rotaFleet.openNewJobModal()">+ Yeni iş</button>
+        <button class="btn-mini accent" type="button" onclick="rotaFleet.openAssignModal('')">Gruba araç ata</button>
+        <button class="btn-mini strong" type="button" onclick="rotaFleet.openFleetModal()">Araçlar</button>
+        <div class="dd-wrap">
+          <button class="btn-mini" type="button" onclick="rotaFleet.toggleMore(event)">Diğer ▾</button>
+          <div class="dd-menu" id="moreMenu">
+            <button class="dd-item" type="button" onclick="rotaFleet.exportMonth()"><span>Excel</span><span class="subtle">İkincil</span></button>
+            <button class="dd-item" type="button" onclick="rotaFleet.openTransfers()"><span>Araç şeması / Transfer Planlama</span></button>
+            
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <p id="fleetLoad" role="status"></p><div id="fleetViewRoot"></div>
+  </div><dialog class="modal" id="fleetModal" aria-label="Araç işlemleri"></dialog></section>

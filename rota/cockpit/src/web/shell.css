@@ -1,0 +1,29 @@
+/* Shared, scoped additions, loaded on both rendering paths. */
+.rota-shell-header a{text-decoration:none}
+.rota-shell-header .nav-pill.active,.rota-shell-header .rota-more-panel [aria-current=page]{background:var(--pill-active-bg);color:var(--pill-active-text)}
+.rota-shell-header .tools-island{margin-left:auto}
+.rota-shell-header .nav-island{min-width:0}
+.rota-shell-header .nav-pill{flex:none}
+.rota-shell-header .rota-more{position:relative}
+.rota-shell-header .rota-more summary{list-style:none}
+.rota-shell-header .rota-more summary::-webkit-details-marker{display:none}
+.rota-shell-header .rota-more-panel{position:absolute;z-index:42;top:calc(100% + 10px);right:-55px;width:min(240px,80vw);max-height:min(70vh,480px);overflow:auto;display:grid;padding:7px;border-radius:16px;background:var(--bg-card);border:1px solid var(--border-strong);box-shadow:var(--shadow-island)}
+.rota-shell-header .rota-more-panel a{border-radius:10px;min-height:36px;display:flex;align-items:center;padding:6px 10px;font-size:13px;color:var(--text-1)}
+.rota-shell-header .rota-more-panel a:hover{background:var(--bg-hover)}
+.rota-shell-header [hidden]{display:none!important}
+@media(max-width:1170px){.rota-shell-header .floating-header{flex-wrap:wrap}.rota-shell-header .nav-island{order:3;width:100%}}
+@media(max-width:640px){.rota-shell-header .floating-header{gap:8px}.rota-shell-header .nav-pill{min-height:38px}.rota-shell-header .tool-btn{padding-inline:8px}.rota-shell-header .tool-icon-btn{padding:0}.rota-shell-header .kbd{display:none}.rota-shell-header .brand-island{padding-right:11px}}
+@media print{.rota-shell-header{display:none!important}}
+@media(max-width:520px){.toolbar input[type=search]{min-width:0!important;max-width:100%;width:100%}}
+
+/* Text-only menu; compact phones get two complete rows rather than clipped tabs. */
+.rota-shell-header .nav-island{gap:1px;justify-content:space-between}
+.rota-shell-header .nav-pill{justify-content:center;text-align:center}
+@media(max-width:720px){
+  .rota-shell-header .nav-island,.rota-unified .rota-shell-header .nav-island{
+    display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;overflow:visible;border-radius:16px;min-height:0;
+  }
+  .rota-shell-header .nav-pill,.rota-unified .rota-shell-header .nav-pill{
+    padding:5px 2px;min-height:35px;width:100%;white-space:normal;line-height:1.14;font-size:10.5px;box-sizing:border-box;border-radius:9px
+  }
+}

@@ -1,0 +1,68 @@
+<!-- One list, inspired by the supplied Gemini design. Existing editor follows this section. -->
+<section id="listPage" class="gw-page" aria-labelledby="gwTitle">
+ <header class="gw-header">
+  <div><p class="gw-kicker">TUR OPERASYON</p><h1 id="gwTitle">Gruplar</h1></div>
+  <div class="gw-header-actions">
+   <details class="gw-menu" id="gwArchiveMenu"><summary class="btn">Arşiv ve Excel</summary>
+    <div class="gw-menu-inner">
+     <label class="gw-menu-item"><input id="archived" type="checkbox"> Yalnız arşivdekiler</label>
+     <button class="gw-menu-item" id="export" type="button">Filtreli listeyi Excel’e aktar</button>
+     <a class="gw-menu-item" href="/grup-program-excel">Grup Excel içe / dışa aktarımı</a>
+     <a class="gw-menu-item" href="/grup-excel">Otel ve tutar Excel</a>
+     <button class="gw-menu-item" id="shortcutHelp" type="button">Klavye kısayolları</button>
+    </div>
+   </details><a class="btn primary" href="/gruplar/yeni">+ Yeni grup</a>
+  </div>
+ </header>
+ <div class="gw-toolbar">
+  <nav class="gw-months" id="groupMonths" aria-label="Geliş ve dönüş ayı"></nav>
+  <div class="gw-search-tools">
+   <input type="search" id="q" placeholder="Kod, grup, acente veya rehber ara…" aria-label="Gruplarda ara" autocomplete="off">
+   <button class="btn" id="toggleFilters" type="button" aria-controls="filterBody" aria-expanded="false">Filtreler</button>
+  </div>
+ </div>
+ <div class="gw-quick" id="gwQuick" role="group" aria-label="Hızlı filtreler">
+  <button type="button" data-gw-state="" aria-pressed="true">Tümü</button>
+  <button type="button" data-gw-state="active" aria-pressed="false">Turda</button>
+  <button type="button" data-gw-state="upcoming" aria-pressed="false">Yaklaşan</button>
+  <button type="button" data-gw-state="missing" aria-pressed="false">Hazırlığı eksik</button>
+  <button type="button" data-gw-state="ready" aria-pressed="false">Hazır</button>
+ </div>
+ <section id="filterBody" class="gw-filters" hidden aria-label="Gelişmiş filtreler">
+  <div class="filter-grid">
+   <label class="field">Geliş başlangıç<input id="from" type="date"></label><label class="field">Geliş bitiş<input id="to" type="date"></label>
+   <div class="field">Acente<details class="multi" data-filter="agency"><summary>Tümü</summary><div class="check-menu"></div></details></div>
+   <div class="field">Sorumlu<details class="multi" data-filter="responsible"><summary>Tümü</summary><div class="check-menu"></div></details></div>
+   <div class="field">Rehber<details class="multi" data-filter="guides"><summary>Tümü</summary><div class="check-menu"></div></details></div>
+   <div class="field">Bölge<details class="multi" data-filter="regions"><summary>Tümü</summary><div class="check-menu"></div></details></div>
+   <div class="field">Hazırlık<details class="multi" data-filter="readiness"><summary>Tümü</summary><div class="check-menu"></div></details></div>
+   <div class="field">Durum<details class="multi" data-filter="status"><summary>Tümü</summary><div class="check-menu"></div></details></div>
+   <div class="field">Şube<details class="multi" data-filter="branch"><summary>Tümü</summary><div class="check-menu"></div></details></div>
+   <div class="field">Pazar<details class="multi" data-filter="market"><summary>Tümü</summary><div class="check-menu"></div></details></div>
+   <div class="field">Ülke<details class="multi" data-filter="country"><summary>Tümü</summary><div class="check-menu"></div></details></div>
+   <div class="field">Grup tipi<details class="multi" data-filter="groupType"><summary>Tümü</summary><div class="check-menu"></div></details></div>
+   <div class="field">Grup ilişkisi<details class="multi" data-filter="relation"><summary>Tümü</summary><div class="check-menu"></div></details></div>
+   <div class="field">Grupla<details class="multi" data-filter="groupBy"><summary>Gruplama yok</summary><div class="check-menu"></div></details></div>
+  </div>
+  <div class="gw-filter-footer"><span id="gwApplied"></span><div><button class="btn" type="button" data-date-preset="today">Bugün</button>
+   <button class="btn" type="button" data-date-preset="month">Bu ay</button><button class="btn" id="clearFilters" type="button">Filtreleri temizle</button></div></div>
+ </section>
+ <div id="gwSource" class="gw-source" role="status" hidden></div>
+ <section id="gwSummary" class="gw-summary" aria-label="Seçili grupların özeti"></section>
+ <div id="gwBulk" class="gw-bulk" hidden aria-label="Toplu işlemler">
+  <strong id="selection" hidden></strong><button id="gwClearSelection" type="button" class="btn">Seçimi temizle</button>
+  <button class="btn" id="archive" type="button">Arşivle</button><button class="btn" id="unarchive" type="button">Arşivden çıkar</button><button class="btn danger" id="delete" type="button">Sil</button>
+ </div>
+ <section class="gw-list" aria-label="Grup listesi">
+  <div class="gw-list-head gw-grid" aria-hidden="false">
+   <label><input id="checkAll" type="checkbox" aria-label="Bu sayfadaki düzenlenebilir grupları seç"></label><span>Grup / Acente</span><span>Tarih / Sonraki Durak</span><span>PAX</span><span>Sorumlu / Rehber</span><span>Tur ve Hazırlık Durumu</span>
+  </div>
+  <div id="rows" class="gw-rows"><div class="gw-state">Gruplar yükleniyor…</div></div>
+  <footer class="gw-list-footer"><strong id="count" aria-live="polite">Gruplar yükleniyor…</strong>
+   <div class="pager"><button class="btn" id="prev" type="button" aria-label="Önceki sayfa">‹</button><span id="pageText"></span><button class="btn" id="next" type="button" aria-label="Sonraki sayfa">›</button><label>Satır <select id="size"><option>25</option><option selected>50</option><option>100</option><option>250</option></select></label></div>
+  </footer>
+ </section>
+</section>
+<dialog class="gw-dossier" id="gwDossier" aria-labelledby="gwDossierTitle">
+ <div id="gwDossierContent"></div>
+</dialog>

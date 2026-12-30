@@ -1,0 +1,147 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Rota · Ekip ve cep dosyası</title>
+<style>
+:root{font-family:system-ui,sans-serif;color:#232019;background:#f6f4ef;color-scheme:light}*{box-sizing:border-box}body{margin:0}.wrap{width:min(100% - 2rem,52rem);margin:auto;padding:1.4rem 0 3rem}.top,.row{display:flex;gap:.65rem;align-items:center;flex-wrap:wrap}.top{justify-content:space-between}.links{display:flex;gap:.8rem;flex-wrap:wrap}.card{background:#fffefb;border:1px solid #dedbd3;border-radius:1rem;margin:1rem 0;padding:1rem}.card h2,.card h3{margin-top:0}.lead,.meta{color:#635d52}.meta{font-size:.9rem}.list{padding:0;list-style:none}.list>li{border-top:1px solid #dedbd3;padding:.8rem 0}.badge{background:#f2efe8;padding:.2rem .55rem;border-radius:1rem;font-size:.9rem}h1{font-size:clamp(1.9rem,7vw,3rem);margin:.4rem 0}a{color:#225389}button,input,select,textarea{font:inherit}button,select,input:not([type=checkbox]){min-height:44px}button{border:1px solid #b7b0a4;border-radius:.65rem;background:#fffefb;color:inherit;padding:.45rem .8rem;cursor:pointer}button.primary{background:#254b36;color:white;border-color:#254b36}button:disabled{opacity:.55;cursor:default}label{display:grid;gap:.25rem;margin-bottom:.65rem}input:not([type=checkbox]),textarea,select{width:100%;padding:.5rem;border:1px solid #b7b0a4;border-radius:.55rem;background:#ffffff;color:inherit}textarea{min-height:7rem}.check{display:flex;align-items:center;gap:.5rem;min-height:38px;margin:0}.options{max-height:12rem;overflow:auto;border:1px solid #dedbd3;padding:.5rem;border-radius:.6rem}.pre{white-space:pre-wrap;overflow-wrap:anywhere}.warn{color:#a12722}.split{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr));gap:.7rem}[hidden]{display:none!important}:focus-visible{outline:3px solid #2a65a4;outline-offset:2px}
+</style></head><body><main class="wrap">
+<header class="top"><strong>ROTA</strong><nav class="links" aria-label="Hesap"><a id="navHome" href="/" hidden>Operasyon</a><a id="navTeam" href="/ekip" hidden>Ekip</a><a id="navInbox" href="/saha-gelen" hidden>Saha gelenleri</a></nav></header>
+<h1 id="title">Rota</h1><p id="desc" class="lead"></p><p id="status" role="status"></p><p id="error" role="alert" class="warn"></p>
+<div id="screen"></div>
+<template id="teamTpl">
+<section class="card"><h2>Ekip kaydı hazırla</h2><p>Önce rolü kaydet, sonra listeden “Giriş hesabı aç” ile geçici şifre üret. Rota e-posta göndermez; şifreyi kişiye sen iletirsin.</p>
+<form id="member"><div class="split"><label>E-posta<input name="email" type="email" maxlength="254" required></label><label>Rol<select name="role"><option value="guide">Rehber</option><option value="operator">Operasyon</option><option value="accounting">Muhasebe</option></select></label></div>
+<div id="groupBlock"><label>Atanacak grupları ara<input type="search" id="groupSearch" placeholder="Grup adı veya kodu"></label><p id="assignedCount" class="meta"></p><div id="assignment" class="options"></div></div>
+<div class="row"><button type="submit" class="primary">Rol ve atamaları kaydet</button><button type="button" id="clearMember">Yeni kayıt</button></div></form>
+<div id="secret" class="card" role="status" hidden></div><ul class="list" id="members"></ul></section>
+<section class="card"><h2>Rehber cep dosyası</h2><p>Metin, yalnız seçilen rehber ve grup için görünür. Yolcu listesi veya kimlik bilgisi ekleme.</p>
+<form id="paper"><div class="split"><label>Rehber<select name="email" required></select></label><label>Atanmış grup<select name="group" required></select></label></div><label>Cep dosyası metni<textarea name="text" maxlength="3600" placeholder="Örn. buluşma, program ve operasyon notları"></textarea></label><label class="check"><input type="checkbox" name="released">Seçilen rehbere göster</label><button type="submit" class="primary">Cep dosyasını kaydet</button></form></section>
+</template>
+<template id="guideTpl"><section class="card"><h2>Atanan gruplar</h2><div id="pocket"></div></section><section class="card"><h2>Sahadan bildir</h2>
+<form id="report"><div class="split"><label>Grup<select name="group" required></select></label><label>Durum<select name="kind"><option value="onroute">Turda</option><option value="done">Hizmet tamamlandı</option><option value="delay">Gecikme</option><option value="issue">Sorun</option><option value="request">Açık talep</option></select></label></div><label>Açıklama<textarea name="message" maxlength="700" required></textarea></label><button type="submit" class="primary">Operasyona bildir</button></form>
+<h3 style="margin-top:1.5rem">Son bildirimlerin</h3><ul id="guideHistory" class="list"></ul></section></template>
+<template id="inboxTpl"><section class="card"><div class="top"><h2>Saha bildirimleri ve açık talepler</h2><button type="button" id="inboxRefresh">Yenile</button></div><label>Durum<select id="inboxFilter"><option value="open">Açık</option><option value="closed">Kapatılan</option><option value="all">Tümü</option></select></label><ul id="inbox" class="list"></ul></section></template>
+</main><script>
+'use strict';
+const $=id=>document.getElementById(id), status=$('status'), error=$('error'), screen=$('screen');
+let data={},picked=new Set(), working=false;
+const fieldStates={onroute:'Turda',done:'Hizmet tamamlandı',delay:'Gecikme',issue:'Sorun',request:'Açık talep'};
+const fields=form=>form.elements;
+const elem=(tag,text,className)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;if(className)e.className=className;return e;};
+const date=value=>value?new Date(value+'T12:00:00+03:00').toLocaleDateString('tr-TR',{timeZone:'Europe/Istanbul'}):'Tarih bekleniyor';
+const stamp=value=>new Date(value).toLocaleString('tr-TR',{timeZone:'Europe/Istanbul',dateStyle:'short',timeStyle:'short'});
+function optionList(select,items,placeholder){select.replaceChildren(new Option(placeholder,''),...items.map(([value,name])=>new Option(name,value)));}
+async function call(url,method='GET',body){
+  const res=await fetch(url,{method,cache:'no-store',...(body?{headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{})});
+  const out=await res.json();
+  if(!res.ok)throw Error(out.error||'İşlem tamamlanamadı.');return out;
+}
+function render(name,title,desc){
+  $('title').textContent=title;document.title='Rota · '+title;$('desc').textContent=desc;screen.replaceChildren($(name+'Tpl').content.cloneNode(true));
+}
+async function act(button, fn, message){
+  if(working)return;working=true;button.disabled=true;error.textContent='';status.textContent='';
+  try{await fn();if(message)status.textContent=message;}catch(e){error.textContent=e.message||'İşlem tamamlanamadı.';}
+  finally{working=false;button.disabled=false;}
+}
+function teamAssign(){
+  const form=fields($('member')),scope=form.role.value==='guide',query=$('groupSearch').value.trim().toLocaleLowerCase('tr');
+  $('groupBlock').hidden=!scope;
+  if(!scope)return;
+  $('assignedCount').textContent=picked.size+' grup seçildi';
+  const matches=data.groups.filter(g=>(g.name+' '+g.arrival).toLocaleLowerCase('tr').includes(query));
+  $('assignment').replaceChildren(...matches.map(g=>{
+    const label=elem('label',null,'check'),box=document.createElement('input');box.type='checkbox';box.checked=picked.has(g.id);
+    box.onchange=()=>{if(box.checked)picked.add(g.id);else picked.delete(g.id);$('assignedCount').textContent=picked.size+' grup seçildi';};
+    label.append(box,document.createTextNode(g.name+' · '+date(g.arrival)));return label;
+  }));
+  if(!matches.length)$('assignment').append(elem('p','Eşleşen grup yok.','meta'));
+}
+function paperFields(){
+  const f=fields($('paper')),member=data.members.find(m=>m.email===f.email.value&&m.role==='guide'),group=f.group.value;
+  optionList(f.group,data.groups.filter(g=>member?.groups.includes(g.id)).map(g=>[g.id,g.name+' · '+date(g.arrival)]),'Grup seç');
+  f.group.value=Array.from(f.group.options).some(o=>o.value===group)?group:'';
+  const paper=data.papers.find(p=>p.email===f.email.value&&String(p.groupId)===f.group.value);
+  f.text.value=paper?.text||'';f.released.checked=!!paper?.released;
+}
+function teamRows(){
+  $('members').replaceChildren(...data.members.map(m=>{
+    const li=elem('li'),line=elem('div',null,'row'),edit=elem('button','Düzenle'),remove=elem('button','Rolü kaldır');
+    edit.type=remove.type='button';
+    edit.onclick=()=>{const f=fields($('member'));f.email.value=m.email;f.role.value=m.role;picked=new Set(m.groups);$('groupSearch').value='';teamAssign();f.email.focus();};
+    remove.onclick=()=>{if(confirm(m.email+' için Rota rolü ve cep dosyası kaldırılsın mı?'))act(remove,async()=>{await call('/api/team','PUT',{action:'remove',email:m.email,revision:data.revision});await loadTeam();},'Rota rolü kaldırıldı.');};
+    line.append(elem('strong',m.email),elem('span',(m.role==='guide'?'Rehber · '+m.groups.length+' grup':m.role==='accounting'?'Muhasebe':'Operasyon'),'badge'),edit,remove,...accountButtons(m.email));
+    li.append(line);return li;
+  }));
+  if(!data.members.length)$('members').append(elem('li','Henüz ekip kaydı yok.','meta'));
+  const f=fields($('paper')),old=f.email.value;
+  optionList(f.email,data.members.filter(m=>m.role==='guide').map(m=>[m.email,m.email]),'Rehber seç');f.email.value=old;paperFields();
+}
+let logins=null;
+// Local use without a sign-in has no accounts service, so the buttons stay away.
+async function loadLogins(){try{logins=await call('/api/hesaplar');}catch{logins=null;}}
+function accountButtons(email){
+  if(!logins?.available)return [];
+  if(logins.fixed.includes(email))return [elem('span','Giriş: sunucu ayarı','badge')];
+  const account=logins.accounts.find(a=>a.email===email),make=(text,fn)=>{const b=elem('button',text);b.type='button';b.onclick=()=>fn(b);return b;};
+  const open=make(account?'Şifre sıfırla':'Giriş hesabı aç',b=>{
+    if(account&&!confirm(email+' için yeni geçici şifre üretilsin mi? Açık oturumları kapanır.'))return;
+    const name=account?undefined:prompt('Kişinin adı soyadı','');if(name===null)return;
+    act(b,async()=>{const out=await call('/api/hesaplar','POST',{action:'open',email,name});await loadTeam();
+      const box=$('secret');box.hidden=false;box.replaceChildren(elem('h3','Geçici şifre · '+out.email),elem('code',out.password),elem('p','Şimdi kopyala, bir daha gösterilmez. Kişi ilk girişte kendi şifresini seçer.','meta'));box.scrollIntoView({block:'center'});});
+  });
+  if(!account)return [open];
+  return [elem('span',account.mustChange?'Şifresini henüz belirlemedi':'Giriş açık','badge'),open,make('Girişi kapat',b=>{if(confirm(email+' artık giriş yapamasın mı?'))act(b,async()=>{await call('/api/hesaplar','POST',{action:'close',email});$('secret').hidden=true;await loadTeam();},'Giriş hesabı kapatıldı.');})];
+}
+async function loadTeam(){[data]=await Promise.all([call('/api/team'),loadLogins()]);teamAssign();teamRows();}
+function initTeam(){
+  render('team','Ekip ve roller','Rehber erişimi, grup atamaları ve mobil cep dosyası.');
+  const member=$('member'),f=fields(member),p=fields($('paper'));
+  $('groupSearch').oninput=teamAssign;f.role.onchange=teamAssign;
+  $('clearMember').onclick=()=>{member.reset();picked.clear();teamAssign();};
+  member.onsubmit=e=>{e.preventDefault();act(e.submitter,async()=>{await call('/api/team','PUT',{action:'member',revision:data.revision,email:f.email.value,role:f.role.value,groups:f.role.value==='guide'?[...picked]:[]});await loadTeam();},'Rol ve atamalar kaydedildi.');};
+  p.email.onchange=()=>{p.group.value='';paperFields();};p.group.onchange=paperFields;
+  $('paper').onsubmit=e=>{e.preventDefault();act(e.submitter,async()=>{await call('/api/team','PUT',{action:'paper',revision:data.revision,email:p.email.value,groupId:Number(p.group.value),text:p.text.value,released:p.released.checked});await loadTeam();},'Cep dosyası kaydedildi.');};
+  return loadTeam();
+}
+async function loadGuide(){
+  data=await call('/api/guide');
+  const f=fields($('report')),selected=f.group.value;
+  optionList(f.group,data.groups.map(g=>[g.id,g.name]),'Grup seç');
+  if(selected&&data.groups.some(g=>String(g.id)===selected))f.group.value=selected;
+  $('report').querySelector('button').disabled=!data.groups.length;
+  $('pocket').replaceChildren(...data.groups.map(g=>{
+    const card=elem('article',null,'card');card.append(elem('h3',g.name),elem('p',date(g.arrival)+' / '+date(g.departure),'meta'));
+    if(g.paper){card.append(elem('div',g.paper.text,'pre'),elem('p','Son güncelleme: '+stamp(g.paper.updatedAt),'meta'));}
+    else card.append(elem('p','Bu grup için henüz cep dosyası açılmadı.','meta'));
+    return card;
+  }));
+  if(!data.groups.length)$('pocket').append(elem('p','Sana atanmış aktif grup yok.','meta'));
+  $('guideHistory').replaceChildren(...data.reports.map(r=>{
+    const li=elem('li');li.append(elem('strong',r.groupName+' · '+fieldStates[r.kind]),elem('p',r.message,'pre'),elem('span',stamp(r.at)+' · '+(r.closed?'Kapandı':'Açık'),'meta'));return li;
+  }));
+  if(!data.reports.length)$('guideHistory').append(elem('li','Henüz bildirim yok.','meta'));
+}
+function initGuide(){
+  render('guide','Rehber cep dosyası','Yalnız sana atanmış gruplar ve senin için açılan bilgiler görünür.');
+  $('report').onsubmit=e=>{e.preventDefault();const f=fields(e.target);act(e.submitter,async()=>{await call('/api/guide','POST',{groupId:Number(f.group.value),kind:f.kind.value,message:f.message.value});f.message.value='';await loadGuide();},'Bildirim operasyon paneline düştü.');};
+  return loadGuide();
+}
+function inboxRows(){
+  const filter=$('inboxFilter').value,rows=data.reports.filter(x=>filter==='all'||x.closed===(filter==='closed'));
+  $('inbox').replaceChildren(...rows.map(r=>{
+    const li=elem('li'),b=elem('button',r.closed?'Yeniden aç':'Kapat');
+    b.type='button';b.onclick=()=>act(b,async()=>{await call('/api/team-inbox','PUT',{id:r.id,closed:!r.closed,revision:data.revision});await loadInbox();},'Saha kaydı güncellendi.');
+    li.append(elem('strong',r.groupName+' · '+fieldStates[r.kind]),elem('p',r.message,'pre'),elem('p',r.actor+' · '+stamp(r.at),'meta'),b);return li;
+  }));
+  if(!rows.length)$('inbox').append(elem('li','Bu görünümde kayıt yok.','meta'));
+}
+async function loadInbox(){data=await call('/api/team-inbox');inboxRows();}
+function initInbox(){
+  render('inbox','Saha gelenleri','Rehber bildirimlerini ve takip gerektiren talepleri izle.');
+  $('inboxFilter').onchange=inboxRows;$('inboxRefresh').onclick=e=>act(e.target,loadInbox);
+  return loadInbox();
+}
+(async()=>{try{
+  const account=await call('/api/account'),guide=account.role==='guide';
+  $('navHome').hidden=guide;$('navTeam').hidden=account.role!=='owner';$('navInbox').hidden=guide;
+  if(guide)await initGuide();else if(account.role==='accounting')location.replace('/grup-finans');else if(location.pathname==='/ekip')await initTeam();else await initInbox();
+}catch(e){error.textContent=e.message||'Rota ekranı yüklenemedi.';}})();
+</script></body></html>

@@ -1,0 +1,968 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#F6F4EF">
+  <link rel="manifest" href="/rota.webmanifest" crossorigin="use-credentials">
+  <link rel="apple-touch-icon" href="/rota-icon-180.png">
+  <meta name="apple-mobile-web-app-title" content="Rota">
+  <title>Rota · Tur Operasyon Merkezi</title>
+  <style>
+    :root{--bg:#F6F4EF;--card:#fff;--ink:#1C1A16;--muted:#665F54;--line:#E6E1D6;--soft:#F1EEE7;--blue:#1B5FB8;--green:#146C43;--green-bg:#E5F3EA;--yellow:#7A5200;--yellow-bg:#FFF1CC;--orange:#A63B08;--orange-bg:#FCE9DD;--shadow:0 1px 2px rgba(28,26,22,.04),0 10px 30px rgba(28,26,22,.035);--radius:18px;--sidebar:224px;--rail:340px}
+    *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;overflow-x:hidden;background:var(--bg);color:var(--ink);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-size:14px;line-height:1.45}button,input,textarea,select{font:inherit;color:inherit}button{cursor:pointer}button:disabled{cursor:wait;opacity:.65}a{color:inherit}svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+    :focus-visible{outline:3px solid rgba(27,95,184,.3);outline-offset:2px}.sidebar{position:fixed;inset:0 auto 0 0;width:var(--sidebar);padding:26px 16px 22px;border-right:1px solid var(--line);background:rgba(246,244,239,.94);display:flex;flex-direction:column;z-index:20}.logo{display:flex;align-items:center;gap:5px;padding:0 11px;margin-bottom:28px;font-size:23px;font-weight:800;letter-spacing:-1px}.logo-dot{width:9px;height:9px;border-radius:50%;background:#D56B2A}.nav{display:grid;gap:4px}.nav-button{min-height:46px;border:0;border-radius:12px;background:transparent;display:flex;align-items:center;gap:12px;padding:0 12px;text-align:left;color:#3F3A34}.nav-button:hover{background:rgba(255,255,255,.7)}.nav-button.active{background:#fff;box-shadow:var(--shadow);font-weight:700}.nav-button .count{margin-left:auto;min-width:25px;padding:3px 7px;border-radius:20px;background:#ECE8DF;text-align:center;font-size:12px;font-weight:700}.user-card{margin-top:auto;padding:14px 12px;border-radius:13px;background:#EEEAE1}.user-card strong{display:block;font-size:12px}.user-card span{display:block;margin-top:3px;color:var(--muted);font-size:11px}.settings-grid{display:grid;gap:10px;margin:16px 0}.setting-row{min-height:52px;display:flex;align-items:center;gap:12px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:#fff}.setting-row input{width:18px;height:18px;accent-color:var(--green)}.setting-row span{display:grid}.setting-row small{color:var(--muted)}
+    .surface{margin-left:var(--sidebar);padding:20px 28px 70px;max-width:1740px}.topbar{display:grid;grid-template-columns:minmax(260px,1fr) auto auto auto;gap:12px;align-items:center;margin-bottom:32px}.search-wrap{position:relative}.search-wrap svg{position:absolute;left:16px;top:50%;transform:translateY(-50%);color:#888176}.search{width:100%;height:48px;padding:0 76px 0 46px;border:1px solid var(--line);border-radius:14px;background:#fff;box-shadow:0 1px 1px rgba(28,26,22,.02)}.shortcut{position:absolute;right:12px;top:50%;transform:translateY(-50%);padding:3px 7px;border:1px solid var(--line);border-radius:6px;color:#827A6F;font-size:11px}.date-control{position:relative}.date-button,.secondary-button,.primary-button,.icon-button{min-height:44px;border-radius:12px;border:1px solid var(--line);background:#fff;padding:0 15px;display:inline-flex;align-items:center;justify-content:center;gap:8px;font-weight:650}.date-input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}.update-time{white-space:nowrap;color:#7C7469;font-size:12px}.primary-button{border-color:#1C1A16;background:#1C1A16;color:#fff;padding:0 18px}.primary-button:hover{background:#34312B}.secondary-button:hover,.date-button:hover,.icon-button:hover{background:#F8F6F2}.icon-button{width:44px;padding:0}.mobile-bar{display:none}
+    .layout{display:grid;grid-template-columns:minmax(0,1fr) var(--rail);gap:24px;align-items:start}.main-column,.right-rail{min-width:0}.eyebrow{font-size:11px;font-weight:800;letter-spacing:1.5px;color:#777064}.hero{margin-bottom:26px}.hero h1{font-size:40px;line-height:1.07;letter-spacing:-1.8px;margin:8px 0 5px}.hero p{margin:0;color:var(--muted);font-size:16px}.card{background:var(--card);border:1px solid rgba(230,225,214,.9);border-radius:var(--radius);box-shadow:var(--shadow)}.section-card{padding:20px;margin-bottom:22px}.section-head{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:16px}.section-head h2{font-size:17px;letter-spacing:-.35px;margin:0}.section-head small{color:#81796E}.summary{display:grid;grid-template-columns:repeat(4,1fr);padding:0;margin-bottom:22px;overflow:hidden}.metric{padding:19px 22px;min-height:112px}.metric+.metric{border-left:1px solid var(--line)}.metric-label{color:var(--muted);font-size:12px}.metric strong{display:block;font-size:34px;line-height:1;margin:9px 0 5px;letter-spacing:-1px}.metric span{font-size:12px;color:#746D63}
+    .attention-list{display:grid;gap:8px}.attention-row{min-height:64px;border:0;border-radius:13px;background:var(--orange-bg);display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;gap:10px;padding:10px 14px;text-align:left;color:var(--ink)}.attention-row:hover{background:#F9DED0}.attention-no{font-weight:800;color:var(--orange)}.attention-copy strong{font-size:14px}.attention-copy span{color:#5E554D}.attention-action{min-height:44px;border:1px solid #D87543;border-radius:10px;background:#fff;color:var(--orange);padding:0 13px;font-weight:750}.text-button{min-height:44px;border:0;background:transparent;color:var(--blue);font-weight:700;padding:0 4px}.empty{padding:24px;border-radius:12px;background:var(--soft);color:var(--muted);text-align:center}
+    .operation-member{display:flex;justify-content:space-between;gap:12px;align-items:baseline}.operation-member small{font-size:11px;font-weight:500;color:var(--muted);white-space:nowrap}
+    .filter-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}.filter-chip{min-height:44px;border:1px solid var(--line);border-radius:24px;background:var(--card);color:var(--ink);padding:0 14px}.filter-chip.active,.filter-chip[aria-pressed=true]{background:var(--pill-active-bg,#1C1A16);border-color:var(--pill-active-bg,#1C1A16);color:var(--pill-active-text,#fff)}.operation-list{border-top:1px solid var(--line)}.operation{border-bottom:1px solid var(--line)}.operation-trigger{width:100%;min-height:100px;border:0;background:#fff;display:grid;grid-template-columns:48px minmax(230px,1fr) 145px 250px 20px;gap:14px;align-items:center;padding:14px 8px;text-align:left}.operation-trigger:hover{background:#FCFBF8}.number-box{width:40px;height:40px;border-radius:12px;background:#F0ECE4;display:grid;place-items:center;font-weight:800}.operation-name{min-width:0}.operation-name strong{display:block;font-size:20px;line-height:1.08;letter-spacing:-.45px}.operation-codes{display:grid;gap:5px;margin-top:5px;color:var(--blue);font-weight:750;line-height:1.35;overflow-wrap:anywhere}.operation-meta{display:block;margin-top:4px;color:#766E64;font-size:12px}.date-block strong{display:block;font-size:14px}.date-block span{color:#766E64;font-size:12px}.status-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}.status{min-height:36px;border-radius:7px;padding:5px 8px;display:flex;align-items:center;justify-content:space-between;gap:7px;font-size:10px;line-height:1.15;font-weight:700}.status b{white-space:nowrap}.status.done{background:var(--green-bg);color:var(--green)}.status.partial{background:var(--yellow-bg);color:var(--yellow)}.status.missing{background:var(--orange-bg);color:var(--orange)}.chevron{transition:transform .18s ease}.operation.expanded .chevron{transform:rotate(90deg)}.inline-panel{display:grid;grid-template-rows:0fr;transition:grid-template-rows .24s ease}.operation.expanded .inline-panel{grid-template-rows:1fr}.inline-panel-inner{overflow:hidden}.detail-shell{margin:0 8px 16px 60px;padding:16px;border-radius:15px;background:#F2EFE9}.member-pills{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:12px}.member-pill{min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);padding:0 11px}.member-pill.active{background:var(--pill-active-bg,#1C1A16);color:var(--pill-active-text,#fff);border-color:var(--pill-active-bg,#1C1A16)}.detail-top{display:flex;justify-content:space-between;gap:12px;align-items:center}.detail-top h3{margin:0;font-size:17px}.tabs{display:flex;gap:5px;overflow-x:auto;margin:14px 0}.tab{min-height:44px;border:0;border-radius:10px;background:transparent;padding:0 13px;white-space:nowrap;font-weight:700;color:#6B645A}.tab.active{background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(28,26,22,.05)}.detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.field{display:flex;flex-direction:column;gap:6px;color:#6F675D;font-size:12px}.field input,.field textarea,.field select{width:100%;min-height:44px;border:1px solid var(--line);border-radius:10px;background:#fff;padding:10px 12px}.field textarea{min-height:110px;resize:vertical}.field-wide{grid-column:1/-1}.check-list{display:grid;grid-template-columns:1fr 1fr;gap:8px}.check-item{min-height:56px;border-radius:10px;background:#fff;display:flex;align-items:center;gap:9px;padding:9px 14px;font-weight:650}.check-item input,.mail-chip input,.task-check>input[type=checkbox]{width:17px;height:17px;flex:0 0 17px;accent-color:var(--green)}.next-stop{min-height:44px;border-radius:10px;background:#fff;padding:11px 12px;color:#4F4941}.route-list{display:grid;gap:10px}.route-card{padding:12px;border-radius:12px;background:#fff}.route-card-grid{display:grid;grid-template-columns:1.2fr 1fr 1fr auto;gap:8px}.full-detail{width:min(900px,calc(100vw - 30px));max-height:92vh;border:0;border-radius:20px;padding:0;background:#F6F4EF;box-shadow:0 30px 100px rgba(28,26,22,.22)}.full-detail::backdrop{background:rgba(28,26,22,.34);backdrop-filter:blur(3px)}.dialog-inner{padding:22px}
+    .right-rail{display:grid;gap:22px;position:sticky;top:20px}.rail-card{padding:18px}.task-list{display:grid;gap:0}.task-row{padding:12px 0;border-bottom:1px solid var(--line)}.task-row:last-child{border-bottom:0}.task-check{width:100%;min-width:0;min-height:44px;display:flex;gap:10px;align-items:center;font-weight:750}.task-title{flex:1 1 auto;min-width:0;width:auto;min-height:44px;border:0;background:transparent;font-weight:750;padding:0}.task-note{width:calc(100% - 28px);min-height:44px;margin:8px 0 0 28px;border:1px solid var(--line);border-radius:10px;background:#F8F6F1;padding:9px 10px}.mail-grid{display:flex;gap:8px;flex-wrap:wrap}.mail-chip{min-height:44px;border-radius:22px;background:#F0ECE4;display:flex;align-items:center;gap:8px;padding:0 13px}.mail-chip.checked{background:var(--green-bg);color:var(--green)}.tomorrow-list{display:grid;gap:0}.tomorrow-row{display:grid;grid-template-columns:58px 1fr;gap:8px;padding:12px 0;border-bottom:1px solid var(--line)}.tomorrow-row:last-child{border-bottom:0}.tomorrow-time{font-weight:800;font-size:11px}.tomorrow-copy strong{display:block}.tomorrow-copy span{color:var(--muted);font-size:12px}.backup-card{display:flex;justify-content:space-between;align-items:center;gap:14px}.toast{position:fixed;right:24px;bottom:24px;max-width:430px;padding:13px 17px;border-radius:12px;background:#1C1A16;color:#fff;box-shadow:0 15px 40px rgba(28,26,22,.24);opacity:0;transform:translateY(12px);pointer-events:none;transition:.2s;z-index:100}.toast.show{opacity:1;transform:translateY(0)}
+    @media(max-width:1100px){:root{--sidebar:0px}.sidebar{display:none}.surface{margin-left:0;padding:18px 20px 94px}.layout{grid-template-columns:1fr}.right-rail{position:static;grid-row:1;grid-template-columns:repeat(3,1fr)}.main-column{grid-row:2}.topbar{grid-template-columns:minmax(240px,1fr) auto auto}.update-time{display:none}.mobile-bar{position:fixed;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));inset:auto 0 0;background:rgba(255,255,255,.94);border-top:1px solid var(--line);padding:7px 8px calc(7px + env(safe-area-inset-bottom));z-index:50;backdrop-filter:blur(18px)}.mobile-tab{min-height:52px;border:0;background:transparent;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:#635C52;font-size:10px}.mobile-tab svg{width:19px}.mobile-tab.active{background:#F0ECE4;color:var(--ink);font-weight:750}.summary{grid-template-columns:1fr 1fr}.metric:nth-child(3){border-left:0;border-top:1px solid var(--line)}.metric:nth-child(4){border-top:1px solid var(--line)}.operation-trigger{grid-template-columns:44px minmax(190px,1fr) 130px 205px 18px}.detail-shell{margin-left:52px}}
+    @media(max-width:700px){.surface{padding:12px 12px 88px}.topbar{grid-template-columns:1fr auto;margin-bottom:22px}.search-wrap{grid-column:1/-1;order:2}.primary-button{font-size:12px;padding:0 12px}.date-button{padding:0 10px}.hero h1{font-size:31px;letter-spacing:-1.2px}.hero p{font-size:14px}.right-rail{grid-template-columns:1fr;gap:12px}.summary{margin-bottom:14px}.metric{padding:15px;min-height:96px}.metric strong{font-size:28px}.section-card{padding:15px;margin-bottom:14px}.attention-row{grid-template-columns:34px 1fr}.attention-action{grid-column:2;justify-self:start}.operation-trigger{grid-template-columns:42px minmax(0,1fr) 18px;gap:10px;align-items:start;padding:14px 4px}.operation-name{padding-top:2px}.operation-name strong{font-size:18px}.date-block{grid-column:2}.status-grid{grid-column:2/4;width:100%}.detail-shell{margin:0 2px 13px;padding:12px}.detail-grid,.check-list{grid-template-columns:1fr}.route-card-grid{grid-template-columns:1fr 1fr}.route-card-grid .icon-button{grid-column:2;justify-self:end}.section-head{align-items:flex-start}.filter-row{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}.filter-chip{white-space:nowrap}.backup-card{align-items:flex-start;flex-direction:column}.toast{right:12px;left:12px;bottom:82px}.shortcut{display:none}.search{padding-right:16px}}
+    @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+    [hidden]{display:none!important}
+    .journey{margin:0 0 16px;padding:15px 16px;background:#fff;border:1px solid var(--line);border-radius:14px}
+    .journey h4{margin:0;color:var(--ink);font-size:14px}.journey p{margin:5px 0 0;color:var(--muted);font-size:12px}
+    .journey-scroll{overflow-x:auto;padding:12px 0 2px}
+    .layout{grid-template-columns:minmax(0,1fr)}
+    .operation-trigger{min-height:108px;gap:18px;padding:16px 12px}
+    .operation-codes{font-size:1rem;line-height:1.5}
+    .operation-member{flex-wrap:wrap}
+    .member-number{font-size:.875rem;color:var(--ink);font-weight:700}
+    .operation-member small{font-size:.9rem;font-weight:600;white-space:normal}
+    .operation-meta,.date-block span{font-size:.9rem;color:#625b51}
+    .date-block strong{font-size:1rem}
+    .status{font-size:.8rem;min-height:38px}
+    .owner-badge{display:inline-block;border-radius:8px;padding:4px 9px;font-size:.875rem;font-weight:700;background:var(--owner-bg);color:var(--owner-ink)}
+    .owner-line{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:6px;grid-column:1/-1}
+    @media(min-width:900px){
+      .operation-trigger{grid-template-columns:40px minmax(180px,1fr) minmax(100px,.32fr) minmax(190px,.65fr) minmax(100px,.3fr) 18px;gap:12px;padding:14px 10px;min-height:90px}
+      .operation-trigger .owner-line{grid-column:5;grid-row:1;justify-content:flex-end;margin:0}
+      .operation-trigger .chevron{grid-column:6;grid-row:1}
+      .operation-member{gap:8px}
+    }
+    @media(max-width:899px){
+      .operation-trigger .owner-line{grid-column:2/-1;justify-content:flex-end}
+    }
+    @media(max-width:700px){
+      .operation-trigger{gap:10px;padding:14px 4px}
+    }
+    .operation-trigger.tour-finished{background:#f1f1ef}
+    .operation-trigger.tour-finished:hover{background:#eaeae7}
+    .operation-trigger.tour-active{background:#fff6d9}
+    .operation-trigger.tour-active:hover{background:#fff0c4}
+    .operation-trigger.tour-upcoming{background:#fff}
+    .operation-trigger.tour-upcoming:hover{background:#fcfbf8}
+    #groupOwnerFilter{width:fit-content;margin-bottom:14px}
+    .journey-line{display:flex;min-width:max-content;margin:0;padding:0;list-style:none}
+    .journey-stop{position:relative;min-width:116px;flex:1;text-align:center;padding:19px 12px 0;color:var(--muted);white-space:nowrap}
+    .journey-stop:not(:last-child)::before{content:"";position:absolute;left:50%;width:100%;top:7px;height:2px;background:var(--line)}
+    .journey-stop.past::before{background:#a6ccb8}
+    .journey-stop::after{content:"";position:absolute;left:50%;top:3px;width:10px;height:10px;border-radius:50%;background:#b9b1a4;transform:translateX(-50%)}
+    .journey-stop.past::after{background:var(--green)}
+    .journey-stop.current::after{background:var(--orange);box-shadow:0 0 0 4px var(--orange-bg)}
+    .journey-stop strong,.journey-stop small{display:block}.journey-stop strong{color:var(--ink)}.journey-stop.current strong{color:var(--orange)}
+    .journey-stop small{font-size:11px}
+    .desk-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}.desk-tabs [aria-pressed=true]{background:var(--pill-active-bg,#1C1A16);border-color:var(--pill-active-bg,#1C1A16);color:var(--pill-active-text,#fff)}
+    .desk-entry{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:12px;padding:14px 0;border-top:1px solid var(--line)}
+    .desk-entry strong,.desk-entry div>span{display:block;overflow-wrap:anywhere}.desk-entry div>span{color:var(--muted);font-size:.875rem}.desk-entry strong{font-size:1rem}
+    .desk-badge{background:var(--soft);padding:6px 10px;border-radius:18px;font-size:.875rem}.desk-warning,.desk-entry .desk-warning{color:var(--orange);font-weight:700}
+    #transferForm .field{font-size:.875rem}#transferForm input,#transferForm select{font-size:1rem}
+    @media(max-width:1100px){.mobile-bar{grid-template-columns:repeat(7,minmax(0,1fr))}}
+    @media(max-width:580px){.desk-entry{grid-template-columns:minmax(0,1fr) auto}.desk-entry button{grid-column:2}.desk-entry>div{grid-row:span 2}.desk-badge{justify-self:end}}
+    .program-preserve{white-space:pre-line;overflow-wrap:anywhere}
+    .program-filters{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}.program-filters .field,.program-bar{font-size:.875rem}.program-filters input,.program-filters select{font-size:1rem}
+    .program-group-code{text-align:left;overflow-wrap:anywhere}.program-bundle{padding:12px;background:var(--soft);border-radius:12px;margin-bottom:12px}.program-bundle p{margin:6px 0}
+    .program-more{margin-top:12px}.program-more summary{cursor:pointer;padding:10px 0;font-weight:700}
+    .program-bars{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px 22px}.program-bar{display:grid;grid-template-columns:minmax(34px,auto) minmax(16px,1fr) 26px;align-items:center;gap:10px;text-align:left;min-height:35px;border:0;background:transparent;border-radius:8px}
+    .program-bar[aria-pressed=true]{background:var(--soft)}.program-bar-track{height:10px;border-radius:10px;background:var(--soft);overflow:hidden}.program-bar-track>span{display:block;width:var(--pct);height:100%;background:var(--green);border-radius:10px}
+    .program-table-scroll{overflow-x:auto}.program-table{width:100%;border-collapse:collapse;text-align:left;font-size:.875rem}.program-table th,.program-table td{padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:middle}.program-table thead{background:var(--soft)}.program-table td:nth-child(n+3){white-space:nowrap}.program-table tbody tr[data-program-row]{cursor:pointer}.program-table tbody tr:hover{background:var(--soft)}
+    .program-tiny{display:block;color:var(--muted);font-size:.8125rem;font-weight:400}.program-subtitle{color:var(--muted)}.program-detail-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.program-detail-list{margin:0;padding-left:1rem}.program-detail-list li{padding:5px 0}
+    .program-timeline{display:flex;overflow-x:auto;gap:0;list-style:none;padding:0;margin:0}.program-timeline li{position:relative;min-width:155px;padding:17px 10px 9px;margin:8px 0;border-top:2px solid var(--line)}.program-timeline li::before{position:absolute;content:'';top:-6px;left:10px;width:10px;height:10px;border-radius:50%;background:var(--green)}.program-timeline li>*{display:block}.program-timeline time,.program-timeline span{color:var(--muted);font-size:.8125rem}
+    @media(max-width:1100px){.mobile-bar{grid-template-columns:repeat(8,minmax(0,1fr))}}
+    @media(max-width:720px){.program-filters,.program-bars{grid-template-columns:repeat(2,minmax(0,1fr))}.program-detail-grid{grid-template-columns:1fr}.program-bar{min-height:42px}.mobile-bar{padding-left:2px;padding-right:2px}}
+    .confirm-alert-list{display:grid;gap:4px;border-top:1px solid var(--line);margin-top:12px}.confirm-alert-list button{text-align:left;overflow-wrap:anywhere}
+    .cal-toolbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.cal-toolbar h2{font-size:1.25rem;margin:0;min-width:9rem;text-align:center}.cal-toolbar .desk-tabs{margin:0 0 0 auto}
+    .cal-filters{display:grid;grid-template-columns:1fr 1fr;max-width:45rem;gap:12px;margin:12px 0}.cal-filters input,.cal-filters select{font-size:1rem}.cal-meta{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+    .cal-scroll{overflow-x:auto;border:1px solid var(--line);background:var(--card);border-radius:var(--radius)}.cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));min-width:680px}
+    .cal-head,.cal-date,.cal-blank{border-bottom:1px solid var(--line);border-right:1px solid var(--line);padding:8px}.cal-head{font-weight:800;background:var(--soft);text-align:center}
+    .cal-day-count{display:block;font-size:.8125rem;font-weight:700;color:var(--muted);margin-bottom:5px}
+    .cal-date,.cal-blank{min-height:132px}.cal-blank{background:var(--soft)}.cal-date-num{font-weight:800;display:block;margin-bottom:4px}.cal-tag{background:var(--green-bg);color:var(--green);border-radius:7px;padding:5px;margin:4px 0;font-size:.8125rem;overflow-wrap:anywhere}.cal-tag span,.cal-list-day li span,#calDayRows li span{display:block;color:var(--muted);font-size:.8125rem}.cal-date .text-button{min-height:30px;font-size:.8125rem}
+    .cal-list-day ul,#calDayRows{margin:0;padding:0;list-style:none}.cal-list-day li,#calDayRows li{border-top:1px solid var(--line);padding:8px 0}.cal-list-day h3{margin:0 0 10px}
+    .sidebar{overflow-y:auto}.calendar-links{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 12px}
+    @media(max-width:1100px){.mobile-bar{grid-template-columns:repeat(11,minmax(65px,1fr));overflow-x:auto}}
+    @media(max-width:600px){.cal-date,.cal-blank{min-height:112px}.cal-toolbar .desk-tabs{margin-left:0}.cal-filters{grid-template-columns:1fr}.cal-toolbar h2{min-width:8.5rem}}
+    .desk-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:4px 10px}.desk-actions button{min-height:36px}.transfer-history-row{border-top:1px solid var(--line);padding:9px 0}.transfer-history-row ul{margin:5px 0}
+    @media(max-width:580px){.desk-actions{grid-column:2;max-width:145px}}
+      .field-block{margin-block:1.3rem}.field-block h3{font-size:1rem;margin-bottom:.45rem}.field-block .empty{margin-top:0}.field-slip dd{white-space:pre-wrap;margin:0 0 .8rem}.field-slip dt{font-weight:700}
+    @media print{body:has(#fieldSlip[open])>*:not(#fieldSlip){display:none!important}body:has(#fieldSlip[open]) #fieldSlip{position:static;margin:0;max-width:none;width:100%;box-shadow:none;border:0;background:white;color:black}#fieldSlip button,#fieldSlip::backdrop{display:none!important}}
+      .ti-tools{display:flex;gap:.5rem;flex-wrap:wrap;margin:.7rem 0}.ti-inputs{border:0;padding:0;min-inline-size:0}.ti-table{overflow:auto;max-height:46vh}.ti-table table{width:100%;font-size:.875rem;border-collapse:collapse}.ti-table th,.ti-table td{text-align:left;padding:.45rem;border-bottom:1px solid var(--line);min-width:4rem}.ti-table th{position:sticky;top:0;background:var(--card,#fff)}
+      .team-link{display:inline-flex;align-items:center;text-decoration:none;color:inherit}\n  </style>
+<style>/* CENTRE_STYLE */</style><style>/* TRANSFER_DESIGN_STYLE */
+/* FLEET_STYLE */</style></head>
+<body>
+  <aside class="sidebar" aria-label="Ana menü">
+    <div class="logo"><svg viewBox="0 0 36 36" aria-hidden="true"><path stroke-width="4" d="M6 27h18a6 6 0 0 0 0-12H12a5 5 0 0 1 0-10h14"/><circle cx="6" cy="27" r="4" fill="#ffb36b" stroke="none"/><path d="M21 1l9 4-9 5z" fill="currentColor" stroke="none"/></svg>rota</div>
+    <nav class="nav" id="sideNav"></nav>
+    <div class="user-card"><strong id="accountName">Kullanıcı</strong><span>Tur Operasyon · kişisel çalışma alanı</span></div>
+  </aside>
+  <main class="surface">
+    <div id="dashboard">
+    <!-- REFERENCE_DASHBOARD -->
+    <header class="topbar" id="topBar">
+      <div class="search-wrap"><span data-icon="search"></span><label class="sr-only" for="search">Grup ara</label><input class="search" id="search" type="search" placeholder="Grup kodu, acenta veya rehber ara…"><span class="shortcut">Ctrl K</span></div>
+      <div class="date-control"><button class="date-button" id="dateButton" type="button"><span data-icon="calendar"></span><span id="dateText"></span></button><label class="sr-only" for="date">Operasyon tarihi</label><input class="date-input" id="date" type="date"></div>
+      <div class="update-time" id="lastUpdate">Son güncelleme —</div>
+    </header>
+    <div class="filter-row" id="monthStrip" aria-label="Operasyon ayı">
+      <button type="button" class="filter-chip" data-month="2026-11">Kasım 2026</button>
+      <button type="button" class="filter-chip" data-month="2026-12">Aralık 2026</button>
+      <button type="button" class="filter-chip" data-month="2027-01">Ocak 2027</button>
+      <label class="date-button">Ay seç <input id="month" type="month"></label>
+    </div>
+    <section id="operationsDesk" aria-labelledby="deskTitle" hidden>
+      <header class="hero" id="deskLegacyHero">
+        <div class="section-head"><div><div class="eyebrow">ROTA · OPERASYON MASASI</div><h1 id="deskTitle">Transfer ve otel</h1></div><button class="primary-button" id="deskHandoverAdd" type="button" hidden>Devir / vardiya ekle</button><button class="primary-button" id="deskFieldAdd" type="button" hidden>Kayıt ekle</button></div>
+        <p id="deskDescription">Uçuşa göre alış saatlerini hesapla, araç ve şoför atamalarını ve otel hareketlerini izle.</p>
+      </header>
+      <section class="card section-card" id="deskBoard">
+        <div class="header-top" id="tdHeader" hidden>
+          <div class="title-line"><h1 class="page-title" id="tdTitle">Transferler</h1><span class="page-meta tabular" id="tdSummary"></span></div>
+          <div class="actions-row" id="tdActions"></div>
+        </div>
+        <div class="section-head" id="deskLegacyTools"><strong id="deskDate"></strong><span class="actions-row" id="deskLegacyActions"></span></div>
+        <div id="deskActionStaging" hidden>
+          <button type="button" class="btn-mini" id="deskRefresh">Listeyi yenile</button>
+          <button id="deskExcel" class="btn-mini" type="button" hidden>Excel</button>
+          <button class="btn-mini" type="button" id="tdCatalog" hidden>Uçuş kataloğu</button>
+          <button class="btn-mini accent" id="deskAdd" type="button" disabled>+ Yeni transfer</button>
+        </div>
+        <div class="filter-bar td-filters" id="tdFilters" hidden>
+          <div class="date-nav">
+            <button type="button" class="btn-mini" id="tdPrev" aria-label="Önceki gün">‹</button>
+            <input type="date" class="control tabular td-date-input" id="tdDate" min="2000-01-01" max="2099-12-31" aria-label="Operasyon tarihi">
+            <button type="button" class="btn-mini" id="tdNext" aria-label="Sonraki gün">›</button>
+            <button type="button" class="r-pill" id="tdToday" aria-pressed="false">Bugün</button>
+            <button type="button" class="r-pill" id="tdTomorrow" aria-pressed="false">Yarın</button>
+          </div>
+          <div class="region-pills td-airports" id="tdAirports" aria-label="Havalimanı filtresi"></div>
+          <div class="search-wrap">
+            <input class="control" type="search" id="tdSearch" aria-label="Transfer ara" placeholder="Grup kodu, uçuş, otel, rehber veya firma ara…">
+          </div>
+        </div>
+        <div class="desk-tabs" aria-label="Operasyon türü"><button type="button" class="filter-chip" id="deskTransfers" aria-pressed="true">Transferler</button><button type="button" class="filter-chip" id="deskHotels" aria-pressed="false">Otel giriş / çıkış</button><button type="button" class="filter-chip" id="deskNight" aria-pressed="false">Gece transferleri</button><button type="button" class="filter-chip" id="deskHandover" aria-pressed="false">Vardiya ve devir</button><button type="button" class="filter-chip" id="deskField" aria-pressed="false">Program ve saha</button><a href="/saha-gelen" class="filter-chip team-link">Saha gelenleri</a><a href="/belgeler" class="filter-chip team-link">Grup belgeleri</a><a href="/grup-excel" class="filter-chip team-link">Otel ve tutar Excel</a><a href="/grup-finans" class="filter-chip team-link">Grup finansı</a><a href="/geri-bildirim" class="filter-chip team-link">Geri bildirim ve duyurular</a><a href="/operasyon-asistani" class="filter-chip team-link">Grup kayıt asistanı</a><a href="/kisisel" class="filter-chip team-link">Kişisel araçlar</a><a href="/islem-gecmisi" class="filter-chip team-link">Ortak işlem geçmişi</a><a href="/telefon-kurulum" class="filter-chip team-link">Telefona ekle</a></div>
+        <p class="desk-warning" id="deskError" role="alert"></p>
+        <div id="deskList"></div>
+      </section>
+    </section>
+    <section id="monthlyProgram" aria-labelledby="programTitle" hidden>
+      <header class="hero">
+        <div class="section-head"><div><div class="eyebrow">ROTA · GRUP TAKİBİ</div><h1 id="programTitle">Aylık Tur Programı</h1></div><button type="button" class="secondary-button" id="programReload" hidden>Listeyi yenile</button></div>
+        <p>2027 dosyasındaki aylık programlar ve Aralık 2026 grupları.</p>
+        <div class="calendar-links"><a class="text-button" href="?ay=2027-01#chios">Ocak Chios</a><a class="text-button" href="?ay=2027-01#balon">Ocak Balon</a><a class="text-button" href="?ay=2027-01#bolge-girisi">Ocak bölge girişleri</a></div>
+      </header>
+      <section class="card section-card">
+        <div class="program-filters">
+          <label class="field">Ay<select id="programMonth"></select></label>
+          <label class="field">Grup, acente veya rehber ara<input id="programSearch" type="search" placeholder="Grup kodu veya ad"></label>
+          <label class="field">Acente<select id="programAgency"><option value="">Tüm acenteler</option></select></label>
+          <label class="field">Kim yapıyor?<select id="programOwner"><option value="">Tüm sorumlular</option><option value="unassigned">Sorumlu belirtilmemiş</option></select></label>
+          <label class="field">Durum<select id="programStatus"><option value="">Tümü</option><option>Yaklaşan</option><option>Turda</option><option>Tamamlandı</option></select></label>
+        </div>
+        <details class="program-more"><summary>Diğer filtreler</summary><div class="program-filters">
+          <label class="field">Başlangıç<input id="programFrom" type="date"></label>
+          <label class="field">Bitiş<input id="programTo" type="date"></label>
+          <label class="field">Rehber<select id="programGuide"><option value="">Tüm rehberler</option></select></label>
+          <label class="field">Bölge<select id="programRegion"><option value="">Tüm bölgeler</option></select></label>
+          <label class="field">Hazırlık<select id="programPrep"><option value="">Tümü</option><option>Hazır</option><option>Eksik hazırlık</option><option>Bilgi yok</option><option>Teyit gerekli</option></select></label>
+        </div><p id="programDateError" class="desk-warning" role="alert"></p></details>
+        <p id="programAlert" role="alert" class="desk-warning"></p>
+        <div class="section-head" style="margin-bottom:8px"><h2 id="programChartTitle">Grup gelişleri</h2><label class="field">Grafik ölçüsü<select id="programMetric"><option value="groups">Grup</option><option value="pax">Yolcu (PAX)</option></select></label><button type="button" class="text-button" id="programClearDay" hidden></button></div>
+        <div class="program-bars" id="programChart" aria-labelledby="programChartTitle"></div>
+      </section>
+      <section class="card section-card" aria-label="Grup listesi">
+        <div class="section-head"><h2 id="programCount" aria-live="polite">Program yükleniyor…</h2><span class="program-tiny" id="programSource"></span></div>
+        <div class="program-table-scroll" tabindex="0" aria-label="Aylık gruplar tablosu">
+          <table class="program-table"><thead><tr><th scope="col">Grup</th><th scope="col">Acente</th><th scope="col">Geliş</th><th scope="col">Çıkış</th><th scope="col">Yolcu</th><th scope="col">Rehber</th><th scope="col">Sorumlu</th><th scope="col">Durum</th></tr></thead><tbody id="programTableBody"></tbody></table>
+        </div>
+      </section>
+    </section>
+    <div id="tourSwitch" hidden></div><section id="supplementaryCalendars" aria-label="Operasyon takvimi" hidden>
+      <!-- REGION_DESIGN -->
+      <div id="rgLegacy">
+      <header class="hero">
+        <div class="section-head"><div><div class="eyebrow">ROTA · OPERASYON TAKVİMİ</div><h1 id="calTitle">Takvim</h1><p id="calSubtitle"></p></div><a class="text-button" id="calSourceLink" target="_blank" rel="noopener noreferrer"></a></div>
+      </header>
+      <section class="card section-card">
+        <div class="cal-toolbar">
+          <button type="button" class="secondary-button" id="calPrev" aria-label="Önceki ay">‹</button>
+          <h2 id="calMonthLabel"></h2>
+          <button type="button" class="secondary-button" id="calNext" aria-label="Sonraki ay">›</button>
+          <label class="field">Ay seç<input id="calMonth" type="month" min="2026-01" max="2027-12"></label>
+          <button type="button" class="secondary-button" id="calJan">Ocak 2027</button><button type="button" class="secondary-button" id="calReload" hidden>Listeyi yenile</button>
+          <div class="desk-tabs" aria-label="Görünüm"><button type="button" class="filter-chip" id="calViewCalendar" aria-pressed="true">Takvim</button><button type="button" class="filter-chip" id="calViewList" aria-pressed="false">Liste</button></div>
+        </div>
+        <div class="cal-filters"><label class="field">Grup ara<input id="calSearch" type="search" placeholder="Grup kodu veya firma"></label><nav id="regionTypeTabs" class="region-type-tabs" role="tablist" aria-label="Bölge girişi türü" hidden></nav><label class="field" id="calSubtypeField">Kaynak sekmesi<select id="calSubtype"></select></label></div>
+        <div class="cal-meta"><strong id="calCounts" aria-live="polite"></strong><span class="program-tiny" id="calStatus"></span></div>
+        <p id="calError" class="desk-warning" role="alert"></p>
+      </section>
+      <div id="calBody"></div>
+      </div>
+    </section>
+    <div class="layout" id="dashboardLayout">
+      <div class="main-column">
+        <section class="hero" id="todaySection"><!-- LAND --><div class="eyebrow" id="monthTitle">OPERASYON</div><h1 id="greeting">Veriler hazırlanıyor…</h1><p id="subGreeting"></p><div class="calendar-links" id="januaryLinks" hidden><a class="text-button" href="/gruplar?view=monthly&ay=2027-01">Ocak programının tamamı</a><a class="text-button" href="?ay=2027-01#chios">Ocak Chios</a><a class="text-button" href="?ay=2027-01#balon">Ocak Balon</a><a class="text-button" href="?ay=2027-01#bolge-girisi">Ocak bölge girişleri</a></div></section>
+
+
+<!-- FLEET_LAYOUT -->
+<section class="card section-card" id="groupsSection"><div class="section-head"><h2>Ayın operasyonları</h2><button class="secondary-button" id="addGroup" type="button">Grup ekle</button><small id="groupHeading"></small></div><div class="filter-row" id="filterRow"></div><label class="field" id="groupOwnerFilter" hidden>Hazırlayan<select id="groupOwner"><option value="">Tüm hazırlayanlar</option></select></label><div class="operation-list" id="groupList"></div></section>
+<section id="backupSection" class="rs-settings" hidden aria-labelledby="rsTitle">
+  <header class="rs-heading"><div class="eyebrow">ROTA · YÖNETİM</div><h1 id="rsTitle">Ayarlar</h1><p>Varsayılanlarını belirle, verilerini yönet ve Rota’yı kendi çalışma düzenine göre ayarla.</p><label class="rp-search"><span>Ayar ara</span><input type="search" id="rsSettingsSearch" placeholder="Örn. transfer, tema, Excel"></label><div class="rp-results" id="rsSettingsMatches" hidden></div><p id="rsSettingsSummary" class="rp-status" role="status"></p></header>
+  <div class="rs-layout">
+<nav class="rs-rail" aria-label="Ayarlar bölümleri">
+<div class="rs-cat-label">Operasyon ve Veri</div>
+<button type="button" class="rs-turkuaz" data-rs-view="data" aria-controls="rsData" aria-pressed="true"><span class="rs-cat-icon"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7c0-2 4-3 8-3s8 1 8 3-4 3-8 3-8-1-8-3zm0 0v10c0 2 4 3 8 3s8-1 8-3V7M4 12c0 2 4 3 8 3s8-1 8-3"/></svg></span><span>Veri Yönetimi</span></button>
+<button type="button" class="rs-mor" data-rs-view="groups" aria-controls="rsGroups" aria-pressed="false"><span class="rs-cat-icon"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M22 21v-2a4 4 0 0 0-3-4M13 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0Zm4-4a4 4 0 0 1 0 8"/></svg></span><span>Gruplar</span></button>
+<button type="button" class="rs-turkuaz" data-rs-view="calendar" aria-controls="rsCalendar" aria-pressed="false"><span class="rs-cat-icon"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 10-8 10S4 16 4 10a8 8 0 1 1 16 0ZM15 10a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z"/></svg></span><span>Bölge ve Turlar</span></button>
+<button type="button" class="rs-turuncu" data-rs-view="operations" aria-controls="rsOperations" aria-pressed="false"><span class="rs-cat-icon"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16v12H4zm2 12v2m12-2v2M4 12h16M8 16h1m6 0h1"/></svg></span><span>Transfer ve Araç</span></button>
+<button type="button" class="rs-turuncu" data-rs-view="contracts" aria-controls="rsContracts" aria-pressed="false"><span class="rs-cat-icon"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20V4h14v16m-8 0v-4h2v4M8 8h2m4 0h2M8 12h2m4 0h2M3 20h18"/></svg></span><span>Kontratlar</span></button>
+<button type="button" class="rs-mor" data-rs-view="docs" aria-controls="rsDocs" aria-pressed="false"><span class="rs-cat-icon"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h8l4 4v14H6zM14 3v5h4M9 12h6m-6 4h6"/></svg></span><span>Belgeler</span></button>
+<button type="button" class="rs-pembe" data-rs-view="team" aria-controls="rsTeam" aria-pressed="false"><span class="rs-cat-icon"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 8 3v5c0 5-3 8-8 10-5-2-8-5-8-10V6zM9 12l2 2 4-4"/></svg></span><span>Ekip ve Yetkiler</span></button>
+<div class="rs-cat-label">Kişisel Tercihler</div>
+<button type="button" class="rs-turkuaz" data-rs-view="appearance" aria-controls="rsAppearance" aria-pressed="false"><span class="rs-cat-icon"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h18v13H3zm6 17h6m-3-4v4"/></svg></span><span>Görünüm</span></button>
+<button type="button" class="rs-turuncu" data-rs-view="notifications" aria-controls="rsNotifications" aria-pressed="false"><span class="rs-cat-icon"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9m-9 12a3 3 0 0 0 6 0"/></svg></span><span>Bildirimler</span></button>
+</nav>
+    <div class="rs-content">
+      <div id="rsData" data-rs-view-panel="data"><div class="rs-intro"><h2 class="rs-sec-title"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7c0-2 4-3 8-3s8 1 8 3-4 3-8 3-8-1-8-3zm0 0v10c0 2 4 3 8 3s8-1 8-3V7M4 12c0 2 4 3 8 3s8-1 8-3"/></svg><span data-rota-copy="Veri Yönetimi">Veri Yönetimi</span></h2><p>İçe aktar, kayıtları düzenle veya dışa aktar.</p></div>
+      <div class="rs-trio"><button type="button" class="rs-tile rs-turkuaz" data-rs-action="import" aria-controls="rs-import" aria-pressed="true"><span class="rs-tile-head"><span class="rs-icon"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg></span><span>İçe Aktar</span></span><small>Excel dosyalarını ekle, kaydetmeden önce önizle.</small><span class="rs-art"><svg viewBox="0 0 284 80" fill="none" aria-hidden="true">
+        <defs>
+          <linearGradient id="rsImpBar" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#14B8A6"/><stop offset="100%" stop-color="#10B981"/></linearGradient>
+        </defs>
+        <rect x="4" y="6" width="98" height="68" rx="8" fill="var(--bg-elevated)" stroke="var(--imp-bd)"/>
+        <rect x="4" y="6" width="98" height="16" rx="8" fill="url(#rsImpBar)" opacity=".92"/>
+        <text x="12" y="17" fill="#FFFFFF" font-size="8" font-weight="700">EXCEL SÜTUNLARI</text>
+        <rect x="11" y="27" width="84" height="11" rx="3.5" fill="var(--imp-bg)" stroke="var(--imp-bd)"/>
+        <text x="16" y="35" fill="var(--imp-fg)" font-size="8" font-weight="700">Grup_Kodu</text>
+        <rect x="11" y="42" width="84" height="11" rx="3.5" fill="var(--edit-bg)" stroke="var(--edit-bd)"/>
+        <text x="16" y="50" fill="var(--edit-fg)" font-size="8" font-weight="700">Gelis_Tarihi</text>
+        <rect x="11" y="57" width="84" height="11" rx="3.5" fill="var(--exp-bg)" stroke="var(--exp-bd)"/>
+        <text x="16" y="65" fill="var(--exp-fg)" font-size="8" font-weight="700">Restoran</text>
+        <path d="M102 32 C136 32, 146 32, 180 32" stroke="#14B8A6" stroke-width="2"/>
+        <path d="M102 47 C136 47, 146 47, 180 47" stroke="#8B5CF6" stroke-width="2" stroke-dasharray="4 2.5"/>
+        <path d="M102 62 C136 62, 146 62, 180 62" stroke="#F59E0B" stroke-width="2"/>
+        <circle cx="180" cy="32" r="3" fill="#14B8A6"/>
+        <circle cx="180" cy="47" r="3" fill="#8B5CF6"/>
+        <circle cx="180" cy="62" r="3" fill="#F59E0B"/>
+        <rect x="182" y="6" width="98" height="68" rx="8" fill="var(--bg-elevated)" stroke="var(--imp-bd)"/>
+        <text x="190" y="19" fill="var(--imp-fg)" font-size="8.2" font-weight="700">ROTA ALANLARI</text>
+        <rect x="189" y="27" width="84" height="11" rx="3.5" fill="var(--bg-surface)" stroke="var(--imp-bd)"/>
+        <text x="194" y="35" fill="var(--text-1)" font-size="8" font-weight="600">Grup kodu</text>
+        <rect x="189" y="42" width="84" height="11" rx="3.5" fill="var(--bg-surface)" stroke="var(--edit-bd)"/>
+        <text x="194" y="50" fill="var(--text-1)" font-size="8" font-weight="600">Geliş tarihi</text>
+        <rect x="189" y="57" width="84" height="11" rx="3.5" fill="var(--bg-surface)" stroke="var(--exp-bd)"/>
+        <text x="194" y="65" fill="var(--text-1)" font-size="8" font-weight="600">Bölge işletmesi</text>
+      </svg></span></button><button type="button" class="rs-tile rs-mor" data-rs-action="edit" aria-controls="rs-edit" aria-pressed="false"><span class="rs-tile-head"><span class="rs-icon"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l4-.8L19 8l-3-3L5 16l-1 4zM14 7l3 3"/></svg></span><span>Kayıtları Düzenle</span></span><small>Kaydı ara, bul ve düzenleyicisini aç.</small><span class="rs-art"><svg viewBox="0 0 218 80" fill="none" aria-hidden="true">
+        <rect x="4" y="6" width="210" height="31" rx="7" fill="var(--bg-elevated)" stroke="var(--edit-bd)"/>
+        <rect x="4" y="6" width="4" height="31" rx="2" fill="#8B5CF6"/>
+        <text x="14" y="20" fill="var(--text-1)" font-size="8.5" font-weight="700">DEMO-101</text>
+        <rect x="128" y="11" width="80" height="19" rx="5" fill="var(--edit-bg)" stroke="var(--edit-bd)"/>
+        <text x="135" y="23.5" fill="var(--edit-fg)" font-size="7.8" font-weight="700">Manuel kayıt</text>
+        <text x="14" y="31" fill="var(--text-3)" font-size="7.5">Örnek Taş Sofrası</text>
+        <rect x="4" y="43" width="210" height="31" rx="7" fill="var(--bg-elevated)" stroke="var(--imp-bd)"/>
+        <rect x="4" y="43" width="4" height="31" rx="2" fill="#10B981"/>
+        <text x="14" y="56" fill="var(--text-1)" font-size="8.5" font-weight="700">DEMO-118</text>
+        <rect x="64" y="48" width="48" height="17" rx="4" fill="var(--exp-bg)" stroke="var(--exp-bd)"/>
+        <text x="69" y="59.5" fill="var(--exp-fg)" font-size="7.5" text-decoration="line-through">Atanmamış</text>
+        <path d="M115 56.5h12m-3-3 3 3-3 3" stroke="#10B981" stroke-width="1.8" stroke-linecap="round"/>
+        <rect x="131" y="48" width="77" height="17" rx="4" fill="var(--imp-bg)" stroke="var(--imp-bd)"/>
+        <text x="136" y="59.5" fill="var(--imp-fg)" font-size="7.5" font-weight="700">Örnek Vadi Lok.</text>
+      </svg></span></button><button type="button" class="rs-tile rs-turuncu" data-rs-action="export" aria-controls="rs-export" aria-pressed="false"><span class="rs-tile-head"><span class="rs-icon"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m-5 5 5-5 5 5M4 16v4h16v-4"/></svg></span><span>Dışa Aktar</span></span><small>Modülü ve ayı seçip Excel dosyanı indir.</small><span class="rs-art"><svg viewBox="0 0 218 80" fill="none" aria-hidden="true">
+        <rect x="6" y="7" width="100" height="64" rx="8" fill="var(--bg-elevated)" stroke="var(--imp-bd)"/>
+        <rect x="13" y="14" width="36" height="13" rx="4" fill="#10B981"/>
+        <text x="18" y="23.5" fill="#FFFFFF" font-size="8" font-weight="700">.XLSX</text>
+        <rect x="13" y="33" width="84" height="5" rx="2.5" fill="var(--border-strong)"/>
+        <rect x="13" y="42" width="64" height="5" rx="2.5" fill="var(--border)"/>
+        <rect x="12" y="54" width="27" height="10" rx="3" fill="#14B8A6"/>
+        <rect x="42" y="54" width="26" height="10" rx="3" fill="#8B5CF6"/>
+        <rect x="71" y="54" width="27" height="10" rx="3" fill="#F97316"/>
+        <rect x="114" y="7" width="98" height="64" rx="8" fill="var(--bg-elevated)" stroke="var(--exp-bd)"/>
+        <rect x="122" y="14" width="32" height="13" rx="4" fill="#F59E0B"/>
+        <text x="128" y="23.5" fill="#1C1004" font-size="8" font-weight="700">AYLIK</text>
+        <rect x="122" y="33" width="80" height="5" rx="2.5" fill="var(--border-strong)"/>
+        <rect x="122" y="42" width="56" height="5" rx="2.5" fill="var(--border)"/>
+        <rect x="122" y="52" width="82" height="12" rx="3.5" fill="var(--exp-bg)" stroke="var(--exp-bd)"/>
+        <text x="127" y="60.5" fill="var(--exp-fg)" font-size="7.2" font-weight="700">Aylık kapsam</text>
+      </svg></span></button></div><div class="rs-data-pills" aria-label="Diğer veri araçları"><button type="button" data-rs-action="lists" aria-pressed="false" aria-controls="rs-lists">Seçim Listeleri</button><button type="button" data-rs-action="backup" aria-pressed="false" aria-controls="rs-backup">Yedek ve Geri Yükleme</button><button type="button" data-rs-action="sources" aria-pressed="false" aria-controls="rs-sources">Kaynak Durumu ve Geçmiş</button><button type="button" data-rs-action="workflow" aria-pressed="false" aria-controls="rs-workflow">Veri Tercihleri</button></div><section class="rs-panel rs-turkuaz" id="rs-import" data-rs-panel="import" aria-labelledby="rsImportTitle">
+<div><h3 id="rsImportTitle">İçe Aktar</h3><p>Dosyanı seç, sütunları eşleştir ve kaydetmeden önce satırları kontrol et.</p></div><ol class="rs-import-steps" aria-label="Excel aktarımının adımları"><li>Modül</li><li>Dosya</li><li>Sütun eşleştirme</li><li>Önizleme</li><li>Sonuç</li></ol>
+<div class="rs-links"><button type="button" class="rs-link" data-rs-tool="program"><span class="rs-icon"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M22 21v-2a4 4 0 0 0-3-3.9M13 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0Zm4-4a4 4 0 0 1 0 8"/></svg></span><span><strong>Grup Programı</strong><small>Excel veya CSV’den yeni gruplar ekle.</small></span></button><button type="button" class="rs-link" data-rs-tool="region"><span class="rs-icon"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 10-8 10S4 16 4 10a8 8 0 1 1 16 0ZM15 10a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z"/></svg></span><span><strong>Bölge Girişi</strong><small>Yeni satırları ekle veya teyit ettiğin eşleşmeleri güncelle.</small></span></button><button type="button" class="rs-link" data-rs-tool="group"><span class="rs-icon"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h8l4 4v14H6zM14 3v5h4M9 12h6m-6 4h6"/></svg></span><span><strong>Tek Grup Dosyası</strong><small>Bir gruba ait Excel veya CSV dosyasını işle.</small></span></button><button type="button" class="rs-link" id="rsTransferImport"><span class="rs-icon"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h17m-4-4 4 4-4 4M21 17H4m4-4-4 4 4 4"/></svg></span><span><strong>Transferler</strong><small>Geliş ve dönüş satırlarını önizleyip ekle.</small></span></button></div><p class="rs-hint" id="rsImportStatus" role="status">Grup programı ve transfer aktarımı mevcut kayıtların üzerine yazmaz.</p><p class="rs-hint">Balon ve Chios yalnızca kurgusal demo kaynaklarından okunur. Araç ve kontratlarda toplu Excel içe aktarımı henüz yok.</p>
+</section>
+<section class="rs-panel rs-mor" id="rs-edit" data-rs-panel="edit" aria-labelledby="rsEditTitle" hidden>
+<div><h3 id="rsEditTitle">Kayıtları Düzenle</h3><p>Ayı ve modülü seç, kaydı bulup ilgili düzenleyiciyi aç.</p></div>
+<div class="rs-fields"><label>Kayıt türü<select id="rsEditModule"><option value="groups">Gruplar</option><option value="region">Bölge Girişi</option><option value="transfers">Transferler</option><option value="fleet">Araç operasyonu</option><option value="contracts">Kontratlar</option></select></label>
+<label>Ay<input type="month" id="rsEditMonth" min="2000-01" max="2099-12"></label>
+<label class="rs-search">Kayıt ara<input type="search" id="rsEditSearch" maxlength="150" placeholder="Grup, uçuş, plaka veya işletme"></label></div>
+<div class="rs-workline"><p id="rsEditStatus" role="status"></p><a id="rsEditModuleLink" href="/gruplar">Modülü aç</a></div>
+<ul id="rsEditList" class="rs-records"></ul><button type="button" class="secondary-button" id="rsEditMore" hidden>Daha fazla göster</button>
+</section>
+<section class="rs-panel rs-turuncu" id="rs-export" data-rs-panel="export" aria-labelledby="rsExportTitle" hidden>
+<div><h3 id="rsExportTitle">Dışa Aktar</h3><p>Yalnızca seçtiğin modülü ve ayı Excel olarak indir. Yolcu adları, telefon, e-posta ve serbest notlar dahil edilmez.</p></div>
+<form id="rsExportForm" class="rs-fields">
+<label>Veri türü<select id="rsExportModule"><option value="groups">Grup Programı</option><option value="region">Bölge Girişi</option><option value="balon">Balon satışları</option><option value="chios">Chios satışları</option><option value="transfers">Transferler</option><option value="fleet">Araç operasyonu</option><option value="contracts">Kontratlar</option></select></label>
+<label>Ay<input type="month" id="rsExportMonth" min="2000-01" max="2099-12" required></label><label>Biçim<select id="rsExportFormat"><option value="xlsx">Excel (.xlsx)</option><option value="csv">CSV · özet tablo</option></select></label>
+<button type="submit" class="primary-button" id="rsExportGo">Dosyayı indir</button>
+</form><fieldset class="rs-extra-mods" id="rsExtraModules"><legend>Excel’e ek modüller ekle</legend></fieldset><p class="rs-hint" id="rsExportStatus" role="status"></p>
+
+</section>
+<section id="rs-lists" class="rs-panel rs-mor" data-rs-panel="lists" hidden><h3>Seçim Listeleri</h3><p>Bu tarayıcıda yeni grup formlarına eklenecek acente ve rehber önerilerini düzenle. Mevcut kayıtlar değişmez.</p>
+<form id="rsPickForm" class="rs-fields"><label>Liste<select id="rsPickKind"><option value="agencies">Acenteler</option><option value="guides">Rehberler</option></select></label><label>Yeni seçenek<input id="rsPickText" required maxlength="100" autocomplete="off"></label><button type="submit" class="secondary-button">Ekle</button></form><p id="rsPickStatus" role="status"></p><ul class="rs-records" id="rsPickList"></ul></section>
+<section id="rs-backup" class="rs-panel rs-turuncu" data-rs-panel="backup" hidden><h3>Yedek ve Geri Yükleme</h3><p>Operasyon verisinin JSON kopyasını indirebilirsin. Bu dosya bir tam sistem yedeği değildir; canlı geri yükleme bu ekrandan henüz desteklenmiyor.</p><button type="button" id="rsBackup" class="secondary-button">JSON kopyasını indir</button><p id="rsBackupStatus" role="status"></p><p>Dosya kişisel bilgiler içerebilir.</p></section>
+<section id="rs-workflow" class="rs-panel rs-turuncu" data-rs-panel="workflow" hidden><h3>Veri Araçları Tercihleri</h3><div data-rs-pref="workflow"></div></section>
+      <div id="rs-sources" data-rs-panel="sources" hidden><section class="rs-panel rs-mor" aria-label="İşlem Geçmişi"><h2>İşlem Geçmişi</h2><p>Transfer değişikliklerini, saha güncellemelerini ve kaydedilmiş teyitleri incele.</p><button type="button" class="rs-link" data-rs-tool="history"><span class="rs-icon"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 1 3 6.7M3 12V6m0 6h6m3-5v5l4 2"/></svg></span><span><strong>Geçmişi aç</strong><small>Görüntüleme işlemi verileri değiştirmez.</small></span></button></section>
+<section class="rs-panel" aria-labelledby="rsSourceTitle"><h2 id="rsSourceTitle">Kaynak Durumu</h2><p>Program, Bölge, Balon ve Chios demo kaynaklarının durumunu kontrol et.</p><button type="button" class="secondary-button" id="rsSourceCheck">Durumu kontrol et</button><ul class="rs-records" id="rsSourceList" aria-live="polite"></ul></section><section id="regionDataSettings" class="rs-panel" aria-labelledby="regionDataTitle">
+  <h2 id="regionDataTitle">Bölge Girişi Veri Yönetimi</h2>
+  <nav class="rota-settings-links" aria-label="Bölge Girişi veri araçları">
+    <a class="rota-settings-link" href="/bolge-excel">Bölge girişlerini Excel’den içe / dışa aktar</a>
+    <a class="rota-settings-link" id="settingsRegionSource" target="_blank" rel="noopener noreferrer">Bölge kaynağı</a>
+    <a class="rota-settings-link" id="settingsBalloonSource" target="_blank" rel="noopener noreferrer">Balon kaynağı</a>
+    <a class="rota-settings-link" id="settingsChiosSource" target="_blank" rel="noopener noreferrer">Chios kaynağı</a>
+  </nav>
+  <div class="filter-row">
+    <label class="field">Yenilenecek ay<input id="settingsRegionMonth" type="month" min="2000-01" max="2099-12"></label>
+    <button type="button" id="settingsRegionRefresh" class="secondary-button">Demo verisini yenile</button>
+  </div>
+  <p id="settingsRegionFeedback" role="status"></p>
+</section>
+<details id="toolsPanel" class="rs-panel"><summary>Diğer araçlar</summary><nav class="rota-settings-links" aria-label="Diğer araçlar"><!-- ROTA_SETTINGS_LINKS --></nav></details></div></div>
+      <section id="rsAppearance" class="rs-panel rs-turkuaz" data-rs-view-panel="appearance" hidden><header class="rs-team-head"><h2 class="rs-sec-title"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h18v13H3zm6 17h6m-3-4v4"/></svg><span data-rota-copy="Görünüm">Görünüm</span></h2><span class="rs-scope">Kişisel</span></header><p>Ayarların sadece kendi Rota görünümünü etkiler.</p><div class="rs-links"><button class="rs-link" type="button" id="openSettings"><span class="rs-icon"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h18v13H3zm6 17h6m-3-4v4"/></svg></span><span><strong>Anasayfayı kişiselleştir</strong><small>Anasayfada hangi bölümlerin görüneceğini seç.</small></span></button></div><div data-rs-pref="appearance"></div></section>
+<section id="rsGroups" class="rs-panel rs-mor" data-rs-view-panel="groups" hidden><header class="rs-team-head"><h2 class="rs-sec-title"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M22 21v-2a4 4 0 0 0-3-4M13 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0Zm4-4a4 4 0 0 1 0 8"/></svg><span data-rota-copy="Gruplar">Gruplar</span></h2><span class="rs-scope">Operasyon</span></header><p>Liste ve yeni grup formu için kişisel tercihler. Mevcut gruplar değişmez.</p><div data-rs-pref="groups"></div></section>
+<section id="rsOperations" class="rs-panel rs-turuncu" data-rs-view-panel="operations" hidden><header class="rs-team-head"><h2 class="rs-sec-title"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16v12H4zm2 12v2m12-2v2M4 12h16M8 16h1m6 0h1"/></svg><span data-rota-copy="Transfer ve Araç">Transfer ve Araç</span></h2><span class="rs-scope">Operasyon</span></header><p>Transfer, araç ve kontrat sayfalarındaki varsayılanlar. Kaydedilmiş kayıtlar değişmez.</p><div data-rs-pref="operations"></div></section>
+<section id="rsCalendar" class="rs-panel rs-turkuaz" data-rs-view-panel="calendar" hidden><header class="rs-team-head"><h2 class="rs-sec-title"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 10-8 10S4 16 4 10a8 8 0 1 1 16 0ZM15 10a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z"/></svg><span data-rota-copy="Bölge ve Turlar">Bölge ve Turlar</span></h2><span class="rs-scope">Operasyon</span></header><p>Bölge Girişi sayfası açıldığında ne göreceğini ve takvimin nasıl davranacağını seç.</p><div data-rs-pref="calendar"></div></section>
+<section id="rsContracts" class="rs-panel rs-turuncu" data-rs-view-panel="contracts" hidden><header class="rs-team-head"><h2 class="rs-sec-title"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20V4h14v16m-8 0v-4h2v4M8 8h2m4 0h2M8 12h2m4 0h2M3 20h18"/></svg><span data-rota-copy="Kontratlar">Kontratlar</span></h2><span class="rs-scope">Operasyon</span></header><p>Restoran ve otel kontratlarının açılış ve fiyat tercihleri.</p><div data-rs-pref="contracts"></div><div class="rs-links"><a class="rs-link" href="/kontratlar?tur=restoran">Restoran kontratları</a><a class="rs-link" href="/kontratlar?tur=otel">Otel kontratları</a></div></section>
+<section id="rsDocs" class="rs-panel rs-mor" data-rs-view-panel="docs" hidden><header class="rs-team-head"><h2 class="rs-sec-title"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h8l4 4v14H6zM14 3v5h4M9 12h6m-6 4h6"/></svg><span data-rota-copy="Belgeler">Belgeler</span></h2><span class="rs-scope">Operasyon</span></header><p>Grup kapağı, Welcome Letter ve rooming list için belge tercihleri.</p><div data-rs-pref="docs"></div><a class="rs-link" href="/belgeler">Grup belgelerini aç</a></section>
+<section id="rsTeam" class="rs-panel rs-pembe" data-rs-view-panel="team" hidden>
+<header class="rs-team-head"><h2 class="rs-sec-title"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 8 3v5c0 5-3 8-8 10-5-2-8-5-8-10V6zM9 12l2 2 4-4"/></svg><span data-rota-copy="Ekip ve Yetkiler">Ekip ve Yetkiler</span></h2><span class="rs-team-badge">Önizleme</span></header>
+<p>Örnek rollerin hangi işlemlere erişebileceğini karşılaştır. Buradaki kutular gerçek yetkileri değiştirmez.</p>
+<div class="rs-team-rolebar"><strong>Aktif önizleme rolü</strong><div id="rsPreviewRoles" class="rs-data-pills" role="group" aria-label="Önizleme rolü"></div></div>
+<div class="rs-team-table-wrap" role="region" aria-label="Örnek yetki matrisi" tabindex="0">
+<table class="rs-team-table">
+<thead><tr><th scope="col">Rol</th><th scope="col">İçe Aktar</th><th scope="col">Toplu Düzenle</th><th scope="col">Hassas Dışa Aktar</th><th scope="col">Kayıt Sil</th></tr></thead>
+<tbody id="rsPreviewPermissions"></tbody>
+</table></div>
+<div class="rs-team-foot"><p id="rsPreviewExport" class="rs-hint" aria-live="polite"></p><button id="rsPreviewReset" class="secondary-button" type="button">Örneği sıfırla</button></div>
+<a class="rs-link" href="/ekip" data-rs-team-admin hidden>Ekip üyelerini ve grup atamalarını yönet <span aria-hidden="true">↗</span></a>
+</section>
+<section id="rsNotifications" class="rs-panel rs-turuncu" data-rs-view-panel="notifications" hidden><header class="rs-team-head"><h2 class="rs-sec-title"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9m-9 12a3 3 0 0 0 6 0"/></svg><span data-rota-copy="Bildirimler">Bildirimler</span></h2><span class="rs-scope">Kişisel</span></header><p>Operasyon ekranlarında gösterilen uyarılar. E-posta veya telefon bildirimi göndermez.</p><div data-rs-pref="notifications"></div></section>
+</div></div></section>
+      </div>
+    </div>
+    </div>
+    <section id="workSection" aria-label="Projeler" hidden></section>
+    <template id="projectTemplate"></template>
+  </main>
+  <nav class="mobile-bar" id="mobileNav" aria-label="Mobil menü"></nav>
+  <dialog class="full-detail" id="groupDialog">
+    <form class="dialog-inner" id="groupForm">
+      <h2>Grup ekle</h2>
+      <div class="detail-grid">
+        <label class="field">Grup kodu<input name="name" required maxlength="140"></label>
+        <label class="field">Acente<input name="agency"></label>
+        <label class="field">Giriş tarihi<input name="arrival" type="date" required></label>
+        <label class="field">Çıkış tarihi<input name="departure" type="date" required></label>
+        <label class="field">Yolcu sayısı<input name="pax" type="number" min="1" required></label>
+        <label class="field">Rehber<input name="guide"></label>
+      </div>
+      <p id="groupError" role="alert"></p>
+      <button class="secondary-button" type="button" id="cancelGroup">Vazgeç</button>
+      <button class="primary-button" type="submit">Kaydet</button>
+    </form>
+  </dialog>
+  <dialog class="full-detail" id="fullDetail"><div class="dialog-inner" id="dialogContent"></div></dialog>
+  <dialog class="full-detail" id="transferDialog" aria-labelledby="transferTitle">
+    <form class="dialog-inner" id="transferForm">
+      <h2 id="transferTitle">Transfer ekle</h2>
+      <div class="detail-grid">
+        <label class="field">Grup<select name="groupId" required></select></label>
+        <label class="field">Yön<select name="kind"><option value="arrival">Varış transferi</option><option value="departure">Kalkış transferi</option></select></label>
+        <label class="field">Uçuş tarihi<input type="date" name="date" required></label>
+        <label class="field">Uçuş saati<input type="time" name="flightTime" required></label>
+        <label class="field">Uçuş kodu<input name="flight" maxlength="24" required placeholder="Örn. TK 123"></label>
+        <label class="field"><span id="offsetLabel">Uçuştan sonra (dk)</span><input type="number" name="offset" min="0" max="720" required></label>
+        <label class="field">Alış noktası<input name="from" maxlength="140" required></label>
+        <label class="field">Bırakış noktası<input name="to" maxlength="140" required></label>
+        <label class="field">Araç / plaka<input name="vehicle" maxlength="80"></label>
+        <label class="field">Şoför<input name="driver" maxlength="100"></label>
+        <label class="field">Karşılayan<input name="contact" maxlength="160"></label>
+        <label class="field">Araç firması<input name="company" maxlength="140"></label>
+        <label class="field">Yolcu sayısı (PAX)<input type="number" name="pax" min="1" max="10000"></label>
+        <label class="field">Transfer notu<input name="note" maxlength="300"></label>
+        <label class="field">Araç için ayrılan süre (dk)<input type="number" name="duration" min="5" max="720" required></label>
+        <label class="field">Durum<select name="status"><option value="planned">Planlandı</option><option value="confirmed">Teyitli</option><option value="done">Tamamlandı</option><option value="cancelled">İptal</option></select></label>
+      </div>
+      <label class="field" id="transferReasonField" hidden>Değişiklik gerekçesi<input name="reason" maxlength="300"></label>
+      <p id="transferPreview" role="status"></p><p class="desk-warning" id="transferConflict" role="status"></p><p class="desk-warning" id="transferError" role="alert"></p>
+      <button type="button" class="secondary-button" id="transferCancel">Vazgeç</button>
+      <button type="submit" class="primary-button" id="transferSave">Kaydet</button>
+    </form>
+  </dialog>
+  <dialog class="full-detail" id="tdCatalogDialog" aria-labelledby="tdCatalogTitle"><div class="dialog-inner">
+    <div class="section-head"><h2 id="tdCatalogTitle">Uçuş kataloğu</h2><button class="secondary-button" type="button" id="tdCatalogClose">Kapat</button></div>
+    <p>Seçili operasyon gününde grup planına kayıtlı uçuşlar.</p><div id="tdCatalogList"></div>
+  </div></dialog>
+  <dialog class="full-detail" id="programDialog" aria-labelledby="programDetailName"><div class="dialog-inner">
+    <div class="section-head"><h2 id="programDetailName" style="font-size:1.375rem"></h2><button type="button" class="secondary-button" id="programClose">Kapat</button></div>
+    <div id="programDetailBody"></div>
+  </div></dialog>
+  <dialog class="full-detail" id="confirmDialog" aria-labelledby="confirmTitle">
+    <div class="dialog-inner">
+      <div class="section-head"><h2 id="confirmTitle"></h2><button id="confirmClose" class="secondary-button" type="button">Kapat</button></div>
+      <p id="confirmError" role="alert" class="desk-warning"></p>
+      <div class="section-head"><h3>Hizmet teyitleri</h3><button id="confirmAdd" class="secondary-button" type="button">Teyit ekle</button></div>
+      <div id="confirmRows"></div>
+      <form id="confirmDeliveryForm">
+        <h3>Rezervasyondan operasyona teslim</h3><div class="check-list" id="confirmChecks"></div>
+        <p><button id="confirmSaveDelivery" class="primary-button" type="submit">Teslim kontrolünü kaydet</button></p>
+      </form>
+    </div>
+  </dialog>
+  <dialog class="full-detail" id="confirmRecordDialog" aria-labelledby="confirmRecordTitle">
+    <form class="dialog-inner" id="confirmRecordForm">
+      <h2 id="confirmRecordTitle">Hizmet teyidi</h2>
+      <div class="detail-grid">
+        <label class="field">Hizmet<select name="service"></select></label>
+        <label class="field">Durum<select name="status"></select></label>
+        <label class="field">Hizmet günü<input name="date" type="date" required></label>
+        <label class="field">Sorumlu<input name="owner" maxlength="110"></label>
+        <label class="field">Son teyit süresi (İstanbul)<input name="deadline" type="datetime-local"></label>
+        <label class="field" id="confirmTimeField">Teyidin alındığı saat (İstanbul)<input name="confirmedAt" type="datetime-local"></label>
+        <label class="field field-wide">Teyit kaynağı<input name="source" maxlength="260" placeholder="E-posta konusu veya yazılı teyit referansı"></label>
+        <label class="field field-wide">Not<textarea name="note" maxlength="800"></textarea></label>
+      </div>
+      <p id="confirmRecordError" class="desk-warning" role="alert"></p>
+      <button id="confirmRecordCancel" class="secondary-button" type="button">Vazgeç</button>
+      <button id="confirmRecordSave" class="primary-button" type="submit">Teyidi kaydet</button>
+    </form>
+  </dialog>
+  <dialog class="full-detail" id="calDayDialog" aria-labelledby="calDayTitle"><div class="dialog-inner"><div class="section-head"><h2 id="calDayTitle"></h2><button class="secondary-button" id="calDayClose" type="button">Kapat</button></div><ul id="calDayRows"></ul></div></dialog>
+  <dialog class="full-detail rs-tool-dialog" id="rsToolDialog" aria-labelledby="rsToolTitle"><div class="rs-tool-head"><h2 id="rsToolTitle">Veri aracı</h2><div><a id="rsToolOpen" href="/ayarlar" target="_blank" rel="noopener noreferrer">Ayrı sekmede aç</a><button type="button" class="secondary-button" id="rsToolClose">Ayarlar’a dön</button></div></div><iframe id="rsToolFrame" title="Rota veri aracı"></iframe></dialog>
+  <dialog class="full-detail" id="settingsDialog" aria-labelledby="settingsTitle">
+    <form class="dialog-inner" id="settingsForm">
+      <p id="teamAdminLink" hidden><a href="/ekip">Ekip, roller ve grup atamaları</a></p><div class="section-head"><div><div class="eyebrow">KİŞİSEL AYARLAR</div><h2 id="settingsTitle">Anasayfayı kişiselleştir</h2></div><button type="button" class="secondary-button" id="settingsCancel">Kapat</button></div>
+      <p class="program-subtitle">Bu tercihler yalnızca senin hesabına uygulanır. Ortak tur kayıtlarını etkilemez.</p>
+      <div class="settings-grid" id="settingsSections"></div>
+      <p><button type="button" class="secondary-button" id="settingsReset">Varsayılana dön</button> <button type="submit" class="primary-button">Ayarları kaydet</button></p>
+      <p id="settingsError" class="desk-warning" role="alert"></p>
+    </form>
+  </dialog>
+  <dialog class="full-detail" id="transferScenarioDialog" aria-labelledby="scenarioTitle"><form class="dialog-inner" id="scenarioForm">
+    <h2 id="scenarioTitle">Saat senaryosu</h2>
+    <p>Bu önizleme mevcut transfer planını değiştirmez.</p>
+    <label class="field">Kaç dakika kaydır? (eksi: erken, artı: geç)<input name="minutes" id="scenarioMinutes" type="number" step="1" min="-720" max="720" value="0"></label>
+    <p id="scenarioResult" role="status"></p><p id="scenarioConflict" class="desk-warning" role="status"></p>
+    <button type="button" class="secondary-button" id="scenarioClose">Kapat</button>
+  </form></dialog>
+  <dialog class="full-detail" id="transferHistoryDialog" aria-labelledby="transferHistoryTitle"><div class="dialog-inner">
+    <div class="section-head"><h2 id="transferHistoryTitle">Değişiklik geçmişi</h2><button type="button" class="secondary-button" id="transferHistoryClose">Kapat</button></div>
+    <div id="transferHistoryBody"></div>
+  </div></dialog>
+  <dialog class="full-detail" id="tiDialog" aria-labelledby="tiTitle"><div class="dialog-inner">
+    <h2 id="tiTitle">Transfer Excel</h2><p>İçe aktarmadan önce grup eşleşmesini, çakışma ve mükerrerleri kontrol et. Mevcut transferler değişmez.</p>
+    <div class="ti-tools"><button type="button" id="tiArr" class="secondary-button">ARR Excel</button><button type="button" id="tiDep" class="secondary-button">DEP Excel</button><button type="button" id="tiFinal" class="secondary-button">Final Excel</button><button type="button" id="tiTemplate" class="text-button">Boş şablon</button></div>
+    <p>Çıktı ayı: <strong id="tiMonthLabel"></strong> · Uçuş tarihine göre</p>
+    <fieldset class="ti-inputs" id="tiInputs"><label class="field">İçe aktarılacak XLSX veya CSV<input id="tiFile" type="file" accept=".xlsx,.csv"></label>
+    <div id="tiFileOptions" hidden><div class="program-filters">
+    <label class="field">Dosya sayfası<select id="tiSheet"></select></label>
+    <label class="field">Başlık satırı<input type="number" min="1" step="1" id="tiHeader"></label>
+    <label class="field">Yön sütunu boşsa<select id="tiDirection"><option value="">Yön zorunlu</option><option value="arrival">ARR · Geliş</option><option value="departure">DEP · Gidiş</option></select></label>
+    </div><div class="program-filters" id="tiMap"></div><button class="secondary-button" type="button" id="tiBuild" disabled>Önizle</button></div></fieldset>
+    <p class="desk-warning" id="tiError" role="alert"></p>
+    <div id="tiPreviewPanel" hidden><p id="tiResult" role="status"></p><label class="field">Önizleme filtresi<select id="tiFilter"><option value="all">Tümü</option><option value="errors">Atlanacak satırlar</option><option value="valid">Uygun satırlar</option></select></label>
+    <div class="ti-table"><table><thead><tr><th>Satır</th><th>Grup</th><th>Uçuş</th><th>Transfer</th><th>Kontrol</th></tr></thead><tbody id="tiPreviewBody"></tbody></table></div></div>
+    <div class="ti-tools"><button type="button" id="tiClose" class="secondary-button">Kapat</button><button type="button" id="tiApply" class="primary-button" disabled>Uygun satır yok</button></div>
+  </div></dialog>
+  <dialog class="full-detail" id="fieldDialog" aria-labelledby="fieldTitle"><form class="dialog-inner" id="fieldForm">
+    <h2 id="fieldTitle">Program / saha kaydı ekle</h2><div class="program-filters">
+      <label class="field">Kayıt türü<select name="type"><option value="program">Program saati</option><option value="closure">Mekân kapanışı</option><option value="ticket">Bilet son tarihi</option><option value="option">Opsiyon son tarihi</option><option value="meal">Restoran servis fişi</option><option value="request">Özel hizmet / talep</option><option value="incident">Saha olayı</option><option value="noshow">No-show</option></select></label>
+      <label class="field">Başlık<input name="title" maxlength="160" required></label>
+      <label class="field">Durum<select name="status"><option value="open">Açık</option><option value="waiting">Teyit / işlem bekliyor</option><option value="done">Tamamlandı</option></select></label>
+<label class="field" data-field-key="group" hidden>Grup adı veya kodu<input name="group" list="fieldGroupOptions" maxlength="150" autocomplete="off"><datalist id="fieldGroupOptions"></datalist></label>
+<label class="field" data-field-key="start" hidden><span id="fieldStartLabel">Tarih / saat (İstanbul)</span><input type="datetime-local" name="start"></label>
+<label class="field" data-field-key="end" hidden>Bitiş (İstanbul)<input type="datetime-local" name="end"></label>
+<label class="field" data-field-key="venue" hidden>Mekân / restoran<input name="venue" maxlength="160"></label>
+<label class="field" data-field-key="menu" hidden>Menü<textarea name="menu" maxlength="800"></textarea></label>
+<label class="field" data-field-key="guests" hidden>Misafir adedi<input type="number" name="guests" min="0" max="9999" step="1"></label>
+<label class="field" data-field-key="crew" hidden>Ekip adedi<input type="number" name="crew" min="0" max="9999" step="1"></label>
+<label class="field" data-field-key="water" hidden>Su adedi<input type="number" name="water" min="0" max="9999" step="1"></label>
+<label class="field" data-field-key="planned" hidden>Planlanan hizmet / talep<textarea name="planned" maxlength="500"></textarea></label>
+<label class="field" data-field-key="observed" hidden>Sahada gözlenen durum<textarea name="observed" maxlength="500"></textarea></label>
+<label class="field" data-field-key="source" hidden>Teyit kaynağı<input name="source" maxlength="240" placeholder="Örn. mekân yetkilisinin tarihli teyidi"></label>
+<label class="field" data-field-key="owner" hidden>Sorumlu<input name="owner" maxlength="110"></label>
+<label class="field" data-field-key="next" hidden>Sonraki adım<textarea name="next" maxlength="500"></textarea></label>
+
+    </div><p id="fieldClosureNote" hidden>Kapanış teyit edildiyse kaynağı gir ve durumu “Açık” yap. Teyit bekleyen kapanışlar uyarı vermez.</p><p id="fieldError" role="alert" class="desk-warning"></p>
+    <button type="button" class="secondary-button" id="fieldCancel">Vazgeç</button> <button type="submit" class="primary-button" id="fieldSave">Kaydet</button>
+  </form></dialog>
+  <dialog class="field-slip full-detail" id="fieldSlip" aria-labelledby="fieldSlipTitle"><div class="dialog-inner">
+    <h2 id="fieldSlipTitle">Restoran servis fişi</h2><div id="fieldSlipBody"></div><form method="dialog"><button type="submit" class="secondary-button">Kapat</button> <button type="button" class="primary-button" id="fieldSlipPrint">Yazdır / PDF kaydet</button></form>
+  </div></dialog>
+  <dialog class="full-detail" id="handoverDialog" aria-labelledby="handoverTitle"><form class="dialog-inner" id="handoverForm">
+    <h2 id="handoverTitle">Vardiya kaydı</h2>
+    <div class="detail-grid">
+      <label class="field">Tür<select name="type"><option value="task">Açık iş</option><option value="shift">Vardiya</option><option value="leave">İzin</option></select></label>
+      <label class="field">Durum<select name="status"><option value="open">Açık</option><option value="waiting">Bekliyor</option><option value="done">Tamamlandı</option></select></label>
+      <label class="field">Gün<input type="date" name="day" required></label><label class="field">Sorumlu<input name="owner" maxlength="110" required></label>
+      <label class="field" id="handoverStartField" hidden>Başlangıç (İstanbul)<input type="datetime-local" name="start"></label>
+      <label class="field"><span id="handoverDueLabel">Son zaman (İstanbul)</span><input type="datetime-local" name="due" required></label>
+      <label class="field field-wide">Başlık<input name="title" maxlength="160" required></label>
+      <label class="field field-wide"><span id="handoverNextLabel">Sonraki adım</span><textarea name="next" maxlength="500"></textarea></label>
+    </div><p id="handoverError" role="alert" class="desk-warning"></p>
+    <button type="button" class="secondary-button" id="handoverCancel">Vazgeç</button><button type="submit" class="primary-button" id="handoverSave">Vardiya kaydını kaydet</button>
+  </form></dialog>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script>
+    const $=id=>document.getElementById(id);
+    const esc=value=>String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+    const icons={folder:'<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M8 13h8m-8 3h5"/>',home:'<path d="M3 11.5 12 4l9 7.5v8a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',briefcase:'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5h8v2"/>',calendar:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/>',check:'<path d="m5 12 4 4L19 6"/>',mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',hotel:'<path d="M4 20V8l8-5 8 5v12M9 20v-6h6v6"/>',download:'<path d="M12 3v12m0 0 5-5m-5 5-5-5M5 21h14"/>',settings:'<circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 0 1-.1 1l2 1.6-2 3.4-2.5-1a8 8 0 0 1-1.8 1l-.4 2.7h-4l-.4-2.7a8 8 0 0 1-1.8-1l-2.5 1-2-3.4 2-1.6a7 7 0 0 1 0-2l-2-1.6 2-3.4L8 7a8 8 0 0 1 1.8-1l.4-2.7h4l.4 2.7a8 8 0 0 1 1.8 1l2.5-1 2 3.4-2 1.6c.1.3.1.7.1 1z"/>',search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>',arrow:'<path d="m9 18 6-6-6-6"/>',close:'<path d="m6 6 12 12M18 6 6 18"/>',more:'<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>'};
+    const icon=name=>'<svg viewBox="0 0 24 24" aria-hidden="true">'+(icons[name]||icons.more)+'</svg>';
+    document.querySelectorAll('[data-icon]').forEach(el=>el.innerHTML=icon(el.dataset.icon));
+    /* CENTRE_JS */
+    const settingsTools=$('toolsPanel').querySelector('.rota-settings-links');
+    const existingToolUrls=new Set([...settingsTools.querySelectorAll('a')].map(a=>a.href));
+    document.querySelectorAll('#operationsDesk a.team-link').forEach(a=>{if(existingToolUrls.has(a.href)){a.remove();return;}existingToolUrls.add(a.href);a.className='rota-settings-link';settingsTools.append(a)});
+    const mobileItems=navItems;
+    const sectionDefaults={summary:true,attention:true,groups:true,tasks:true,mail:true,tomorrow:true};
+    const sectionOptions=[['summary','Özet kartları','Anasayfanın üstündeki dört göstergeyi gösterir.']];
+    let data={groups:[],days:{},preferences:{sections:{...sectionDefaults}}},account={displayName:'Kullanıcı'},activeFilter=({bekleyen:'pending',aktif:'active'})[new URLSearchParams(location.search).get('filtre')]||'all',expandedOperation=null,selectedGroupId=null,detailTab='prep',saveChain=Promise.resolve(),lastSavedAt=null;
+
+
+    const statusDefs=[['Tur dosyası',0,'Tur dosyası hazır'],['Müze girişleri',2,'Müze girişleri iletildi'],['Rehbere iletildi',1,'Rehber bilgilendirmesi gönderildi'],['Araç / plaka',3,'Araç ve plaka bilgisi hazır']];
+    function localISO(date=new Date()){let y=date.getFullYear(),m=String(date.getMonth()+1).padStart(2,'0'),d=String(date.getDate()).padStart(2,'0');return y+'-'+m+'-'+d}
+    function parseDate(value){let [y,m,d]=String(value||'').split('-').map(Number);return y?new Date(y,m-1,d):null}
+    function addDays(value,days){let d=parseDate(value)||new Date();d.setDate(d.getDate()+days);return localISO(d)}
+    function dayDiff(a,b){let da=parseDate(a),db=parseDate(b);return da&&db?Math.round((db-da)/86400000):0}
+    function shortDate(value){let d=parseDate(value);return d?String(d.getDate()).padStart(2,'0')+'.'+String(d.getMonth()+1).padStart(2,'0'):'—'}
+    function longDate(value){let d=parseDate(value);return d?new Intl.DateTimeFormat('tr-TR',{day:'numeric',month:'long',weekday:'long'}).format(d):'Tarih seç'}
+    function sourceNo(g){return Number(g.sourceN)||Number(g.id)||9999}
+    function monthBounds(){
+      const first=selectedDate().slice(0,7)+'-01';
+      const start=parseDate(first);
+      const last=localISO(new Date(start.getFullYear(),start.getMonth()+1,0));
+      return {first,last};
+    }
+    function groups(){
+      const {first,last}=monthBounds();
+      return data.groups.filter(g=>!g.sheetInactive&&!g.sheetCancelled&&!groupCancelled(g.pax)&&g.arrival&&g.departure&&g.arrival<=last&&g.departure>=first)
+        .sort((a,b)=>sourceNo(a)-sourceNo(b));
+    }
+    function normalizedGuide(value){
+      return String(value||'').trim().replace(/\s+/g,' ').toLocaleUpperCase('tr-TR');
+    }
+    function operations(){
+      const tours=[];
+      for(const group of groups()){
+        const guide=normalizedGuide(group.guide),bundle=group.programBundle;
+        const legacyNumber=group.operation?.number;
+        const validDates=group.arrival&&group.departure&&group.arrival<=group.departure;
+        const tour=(bundle&&tours.find(item=>item.bundle===bundle))||tours.find(item=>{
+          if(group.arrival?.startsWith('2026-12-'))return false;
+          if(bundle||item.bundle)return false;
+          if(guide){
+            return item.guide===guide&&validDates&&item.overlapStart&&
+              group.arrival<item.overlapEnd&&group.departure>item.overlapStart;
+          }
+          return !item.guide&&legacyNumber&&item.legacyNumber===legacyNumber;
+        });
+        if(tour){
+          tour.members.push(group);
+          tour.bundle||=bundle;
+          tour.sortN=Math.min(tour.sortN,sourceNo(group));
+          tour.overlapStart=[tour.overlapStart,group.arrival].filter(Boolean).sort().at(-1);
+          tour.overlapEnd=[tour.overlapEnd,group.departure].filter(Boolean).sort()[0];
+        }else{
+          tours.push({
+            key:'g-'+group.id,number:legacyNumber||group.sourceN||group.id,
+            legacyNumber,guide,bundle,members:[group],sortN:sourceNo(group),
+            overlapStart:validDates?group.arrival:'',overlapEnd:validDates?group.departure:''
+          });
+        }
+      }
+      return tours.map(tour=>({
+        ...tour,
+        members:tour.members.sort((a,b)=>sourceNo(a)-sourceNo(b)||(a.arrival||'9999').localeCompare(b.arrival||'9999')),
+        pax:tour.members.reduce((sum,group)=>sum+(Number(group.pax)||0),0),
+        guides:[...new Set(tour.members.map(group=>String(group.guide||'').trim()).filter(Boolean))],
+        start:tour.members.map(group=>group.arrival).filter(Boolean).sort()[0]||'',
+        end:tour.members.map(group=>group.departure).filter(Boolean).sort().at(-1)||''
+      })).sort((a,b)=>(a.start||'9999').localeCompare(b.start||'9999')||a.sortN-b.sortN);
+    }
+    function selectedDate(){return $('date').value||localISO()}
+    function isActive(g,date=selectedDate()){return !!(g.arrival&&g.departure&&date>=g.arrival&&date<=g.departure)}
+    function isUpcoming(g,date=selectedDate()){let diff=dayDiff(date,g.arrival);return diff>0&&diff<=7}
+    function isReady(g){return Array.isArray(g.checks)&&g.checks.length>=4&&g.checks.every(Boolean)}
+    function operationReady(op){return op.members.every(isReady)}
+    function operationActive(op){return op.members.some(g=>isActive(g))}
+    function operationUpcoming(op){return op.members.some(g=>isUpcoming(g))}
+    function relativeText(op){let date=selectedDate();if(op.end<date)return'bitti';if(op.start>date){let n=dayDiff(date,op.start);return n+' gün sonra başlıyor'}let n=dayDiff(date,op.end);return n===0?'bugün bitiyor':n+' gün kaldı'}
+    function countsFor(op,index){let done=op.members.filter(g=>!!g.checks?.[index]).length;return{done,total:op.members.length,cls:done===op.members.length?'done':done?'partial':'missing'}}
+
+    function preferences(){data.preferences||={};data.preferences.sections={...sectionDefaults,...data.preferences.sections};return data.preferences}
+    function applyPreferences(){
+      const visible=preferences().sections;
+      $('rdKpis').hidden=!visible.summary;
+
+    }
+    function openSettings(){
+      const visible=preferences().sections;
+      $('settingsError').textContent='';
+      $('settingsSections').innerHTML=sectionOptions.map(([key,label,detail])=>'<label class="setting-row"><input type="checkbox" name="'+key+'" '+(visible[key]?'checked':'')+'><span><strong>'+label+'</strong><small>'+detail+'</small></span></label>').join('');
+      if(!$('settingsDialog').open)$('settingsDialog').showModal();
+    }
+    async function savePreferences(sections){
+      const response=await fetch('/api/preferences',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({sections})});
+      if(!response.ok)throw Error('Ayarlar kaydedilemedi.');
+      data.preferences={sections:{...sectionDefaults,...sections}};applyPreferences();renderNav();
+    }
+    const rotaQuery=new URLSearchParams(location.search);
+    const rotaPath=location.pathname.replace(/\/$/,'')||'/';
+    if((rotaPath==='/'||rotaPath==='/operasyon')&&location.hash==='#aylik-program')location.replace('/gruplar'+location.search);
+    if(['#chios','#balon'].includes(location.hash)){const target=new URL('/bolge-girisi'+location.search,location.href);target.searchParams.set('tur',location.hash.slice(1));location.replace(target.href)}
+    const initialHash=location.hash||({'/gruplar':'#aylik-program','/bolge-girisi':'#bolge-girisi','/opsiyonel-turlar':rotaQuery.get('tur')==='balon'?'#balon':'#chios','/transferler':({'gece':'#gece-transferleri','devir':'#vardiya-devir','saha':'#program-saha'})[rotaQuery.get('sekme')]||'#operasyon-masasi','/arac':'#arac','/ayarlar':'#ayarlar','/is-takibi':'#projeler'})[rotaPath]||'';
+    let activeSection=initialHash==='#arac'?'fleet':initialHash==='#ayarlar'?'settings':['#projeler','#is-takibi'].includes(initialHash)?'workSection':['#operasyon-masasi','#gece-transferleri','#vardiya-devir','#program-saha'].includes(initialHash)?'operationsDesk':initialHash==='#aylik-program'?'groupsSection':initialHash==='#chios'?'chiosDesk':initialHash==='#balon'?'balloonDesk':initialHash==='#bolge-girisi'?'regionDesk':'todaySection';
+    const rsRoot=$('backupSection');
+    rsRoot.addEventListener('click',event=>{
+      const button=event.target.closest('button[data-rs-action],button[data-rs-view]');
+      if(!button)return;
+      const kind=button.hasAttribute('data-rs-view')?'view':'action';
+      rsRoot.querySelectorAll('button[data-rs-'+kind+']').forEach(el=>el.setAttribute('aria-pressed',String(el===button)));
+      rsRoot.querySelectorAll('[data-rs-'+(kind==='view'?'view-panel':'panel')+']').forEach(el=>{el.hidden=el.id!==button.getAttribute('aria-controls')});
+      if((kind==='action'&&button.dataset.rsAction==='edit')||(kind==='view'&&button.dataset.rsView==='data'&&!$('rs-edit').hidden))void rsLoadRecords();
+    });
+    /* SETTINGS_WORKSPACE_CLIENT */
+    $('settingsRegionRefresh').onclick=async event=>{
+      const month=$('settingsRegionMonth'),button=event.currentTarget,feedback=$('settingsRegionFeedback');
+      if(!calendarDays(month.value).length){feedback.textContent='Yenilenecek ayı seç.';month.focus();return}
+      button.disabled=true;
+      feedback.textContent='Bölge girişleri yenileniyor…';
+      try{
+        const query=new URLSearchParams({type:'bolge',month:month.value,details:'1',fresh:'1'});
+        const response=await fetch('/api/operations-calendar?'+query,{cache:'no-store',signal:AbortSignal.timeout(12000)});
+        const payload=await response.json();
+        if(!response.ok||!Array.isArray(payload.records))throw Error();
+        feedback.textContent=payload.live?'Bölge girişleri güncellendi.':'Sheets okunamadı. Kayıtlı kaynak kopyası kullanılacak.';
+      }catch{feedback.textContent='Bölge girişleri yenilenemedi. Tekrar deneyebilirsin.'}
+      finally{button.disabled=false}
+    };
+    function showSection(id,scroll=true){
+      activeSection=id;
+      if(id==='settings'){
+        $('settingsRegionSource').href=supplementaryCalendar.regionDesk.url+'?gid=1518359876#gid=1518359876';
+        $('settingsBalloonSource').href=supplementaryCalendar.balloonDesk.url;
+        $('settingsChiosSource').href=supplementaryCalendar.chiosDesk.url;
+        $('settingsRegionMonth').value ||= supplementaryData('regionDesk').month || currentIstanbulDay().slice(0,7);
+      }
+
+      const work=id==='workSection', desk=id==='operationsDesk', program=id==='monthlyProgram', calendar=Object.hasOwn(supplementaryCalendar,id);
+      $('operationsDesk').hidden=!desk;
+      $('monthlyProgram').hidden=!program;
+      $('supplementaryCalendars').hidden=!calendar;
+      $('dashboardLayout').hidden=desk||program||calendar;
+      $('dashboard').hidden=work;
+      $('workSection').hidden=!work;
+      if(work){
+        const section=$('workSection');
+        if(!section.shadowRoot){
+          const root=section.attachShadow({mode:'open'});
+          root.append($('projectTemplate').content.cloneNode(true));
+          initializeProjects(root);
+        }else section.dispatchEvent(new Event('projects-open'));
+      }
+      if(desk){drawOperationsDesk();if(transferMode==='handover'&&!handoverReady)reloadHandover();else if(transferMode==='field'&&!fieldReady)reloadField();else if(['transfers','night'].includes(transferMode)&&!transferReady)reloadTransfers();}
+      if(program)loadMonthlyProgram();
+      if(calendar)openSupplementary(id);
+      const next=new URL(location.href);
+      const tab=id==='todaySection'?'home':id==='groupsSection'||program?'groups':work?'projects':desk?'transfers':id==='fleet'?'fleet':id==='settings'?'settings':id==='regionDesk'?'regions':'tours';
+      document.querySelector('main.surface').dataset.rotaActive=desk&&transferMode==='handover'?'handover':desk&&transferMode==='field'?'confirmations':tab;
+      const paths={home:'/',groups:'/gruplar',projects:'/is-takibi',transfers:'/transferler',fleet:'/arac',settings:'/ayarlar',regions:'/bolge-girisi',tours:'/opsiyonel-turlar'};
+      next.pathname=paths[tab];next.hash='';next.searchParams.delete('alan');next.searchParams.delete('sekme');if(tab!=='regions')next.searchParams.delete('tur');next.searchParams.delete('view');
+      if(tab==='groups')next.searchParams.set('view','operasyon');
+      if(tab==='tours'&&id==='balloonDesk')next.searchParams.set('tur','balon');
+      if(tab==='transfers'&&transferMode!=='transfers')next.searchParams.set('sekme',({night:'gece',handover:'devir',field:'saha',hotels:'otel'})[transferMode]);
+      if(tab==='transfers'){if(transferMode==='transfers'&&transferDefaultTab(new URLSearchParams())!=='transfers')next.searchParams.set('sekme','liste');next.searchParams.set('gun',selectedDate());}
+      if(next.href!==location.href)history.replaceState(null,'',next);
+      document.title=({home:'Rota · Tur Operasyon',regions:'Bölge Girişi · Rota Tur Operasyon',transfers:'Transferler · Rota Tur Operasyon',fleet:'Araç Operasyon · Rota Tur Operasyon',settings:'Ayarlar · Rota Tur Operasyon',projects:'İş Takibi · Rota Tur Operasyon'})[tab]||'Rota · Tur Operasyon';
+      $('referenceDashboard').hidden=id!=='todaySection';
+
+
+      if(id==='todaySection'){rdRender();rdLoad();}
+
+      if(scroll)window.scrollTo(0,0);
+      navigationState();
+      window.dispatchEvent(new Event('rota:navigation'));
+    }
+    function renderNav(){let countBy={groupsSection:groups().length};$('sideNav').innerHTML=navItems.map(x=>x[3]?'<a class="nav-button" href="'+x[3]+'">'+icon(x[2])+'<span>'+x[1]+'</span>'+(countBy[x[0]]!=null?'<span class="count">'+countBy[x[0]]+'</span>':'')+'</a>':'<button type="button" class="nav-button '+(x[0]===activeSection?'active':'')+'" data-scroll="'+x[0]+'">'+icon(x[2])+'<span>'+x[1]+'</span>'+(countBy[x[0]]!=null?'<span class="count">'+countBy[x[0]]+'</span>':'')+'</button>').join('');$('mobileNav').innerHTML=mobileItems.map(x=>x[3]?'<a class="mobile-tab" href="'+x[3]+'">'+icon(x[2])+'<span>'+x[1]+'</span></a>':'<button type="button" class="mobile-tab '+(x[0]===activeSection?'active':'')+'" data-scroll="'+x[0]+'">'+icon(x[2])+'<span>'+x[1]+'</span></button>').join('');document.querySelectorAll('[data-scroll]').forEach(btn=>btn.onclick=()=>showSection(btn.dataset.scroll));navigationState()}
+    function renderHero(){$('dateText').textContent=longDate(selectedDate());}
+    function renderSummary(){rdRender();rdLoad();}
+    function firstMissing(g){for(let [label,index,detail] of statusDefs)if(!g.checks?.[index])return{label:detail||label,index};return null}
+
+
+
+    function showGroupOwners(){return groups().length>0}
+    function updateGroupOwners(monthGroups){
+      $('groupOwnerFilter').hidden=!showGroupOwners();
+      const selector=$('groupOwner'),current=selector.value;
+      if(!showGroupOwners()){selector.value='';return;}
+      const owners=monthlyOwnerOptions(monthGroups);
+      selector.replaceChildren(new Option('Tüm hazırlayanlar',''),
+        ...owners.map(([value,label])=>new Option(label,value)),new Option('Belirtilmemiş','unassigned'));
+      if(current==='unassigned'||owners.some(([value])=>value===current))selector.value=current;
+    }
+    function renderFilters(ops){
+      const items=[['all','Tümü',ops.length],['active','Turda',ops.filter(operationActive).length],
+        ['upcoming','Yakında başlıyor',ops.filter(operationUpcoming).length],
+        ['pending','Eksik hazırlık',ops.filter(op=>!operationReady(op)).length],['ready','Hazır',ops.filter(operationReady).length]];
+      $('filterRow').innerHTML=items.map(([value,label,count])=>
+        '<button type="button" class="filter-chip '+(activeFilter===value?'active':'')+'" data-group-filter="'+value+'">'+label+' '+count+'</button>').join('');
+    }
+    function renderGroups(){
+      const monthGroups=groups(),owner=$('groupOwner').value,query=rotaNorm($('search').value);
+      const ops=operations().filter(op=>!owner||op.members.some(g=>monthlyOwnerKey(g.owner)===owner));
+      const visible=ops.filter(op=>{
+        const matchesStatus=activeFilter==='all'||activeFilter==='active'&&operationActive(op)||
+          activeFilter==='upcoming'&&operationUpcoming(op)||activeFilter==='pending'&&!operationReady(op)||activeFilter==='ready'&&operationReady(op);
+        const haystack=rotaNorm([op.number,...op.guides,...op.members.flatMap(g=>[g.name,g.agency,g.owner])].join(' '));
+        return matchesStatus&&(!query||haystack.includes(query));
+      });
+      $('groupHeading').textContent=monthGroups.length+' grup · geliş tarihine göre';
+      renderFilters(ops);
+      $('groupList').innerHTML=visible.length?visible.map(renderOperation).join(''):'<div class="empty" style="margin-top:14px">Bu filtreye uyan operasyon bulunamadı.</div>';
+    }
+    function operationTone(op,today=currentIstanbulDay()){
+      const dated=op.members.filter(group=>group.arrival&&group.departure);
+      if(dated.some(group=>group.arrival<=today&&today<=group.departure))return 'tour-active';
+      if(dated.length===op.members.length&&dated.length&&dated.every(group=>group.departure<today))return 'tour-finished';
+      return 'tour-upcoming';
+    }
+    function renderOperation(op){
+      const expanded=expandedOperation===op.key;
+      const codes=op.members.map((g,index)=>{
+        const number=Number(g.sourceN)>0?String(g.sourceN).padStart(2,'0'):String(index+1).padStart(2,'0');
+        return '<span class="operation-member"><span><b class="member-number">Grup '+esc(number)+'</b> · '+esc(g.name)+'</span><small>'+Number(g.pax||0)+' kişi</small></span>';
+      }).join('');
+      const totalLabel=op.members.length>1?'Toplam '+op.pax+' kişi':op.pax+' kişi';
+      const owners=Array.from(new Set(op.members.map(g=>g.owner||''))).map(owner=>ownerBadge(owner)).join(' ');
+      const agencies=[...new Set(op.members.map(g=>g.agency).filter(Boolean))].join(' · ');
+      const statuses=statusDefs.map(([label,index])=>{
+        const c=countsFor(op,index);
+        return '<span class="status '+c.cls+'"><span>'+label+'</span><b>'+c.done+'/'+c.total+'</b></span>';
+      }).join('');
+      return '<article class="operation '+(expanded?'expanded':'')+'"><button type="button" class="operation-trigger '+operationTone(op)+'" aria-expanded="'+expanded+'" onclick="openOperation(\''+esc(op.key)+'\')"><span class="number-box">'+esc(String(op.number).padStart(2,'0'))+'</span><span class="operation-name"><strong>'+esc(op.guides.join(' · ')||'Rehber bekleniyor')+'</strong><span class="operation-codes">'+codes+'</span><span class="operation-meta">'+op.members.length+' grup · '+esc(agencies||'Acenta bekleniyor')+'</span></span><span class="date-block"><strong>'+shortDate(op.start)+' → '+shortDate(op.end)+'</strong><span>'+totalLabel+' · '+relativeText(op)+'</span></span><span class="status-grid">'+statuses+'</span><span class="chevron">'+icon('arrow')+'</span><span class="owner-line">'+owners+'</span></button><div class="inline-panel"><div class="inline-panel-inner">'+(expanded?renderInlineDetail(op):'')+'</div></div></article>';
+    }
+    function openOperation(key){let op=operations().find(x=>x.key===key);if(!op)return;if(expandedOperation===key){expandedOperation=null;selectedGroupId=null}else{expandedOperation=key;selectedGroupId=op.members[0].id;detailTab='prep'}renderGroups();if(expandedOperation)loadJourneyRegions(selectedGroup());if(expandedOperation)setTimeout(()=>document.querySelector('.operation.expanded')?.scrollIntoView({behavior:'smooth',block:'nearest'}),30)}
+    function openGroupInline(id,tab='prep'){if(activeSection!=='groupsSection')showSection('groupsSection');let g=groups().find(x=>x.id===id);if(!g)return;let op=operations().find(o=>o.members.some(x=>x.id===id));$('groupOwner').value='';$('search').value='';activeFilter='all';expandedOperation=op.key;selectedGroupId=id;detailTab=tab;renderGroups();loadJourneyRegions(g);setTimeout(()=>document.querySelector('.operation.expanded')?.scrollIntoView({behavior:'smooth',block:'center'}),30)}
+    function selectMember(id){selectedGroupId=id;detailTab='prep';renderGroups();loadJourneyRegions(selectedGroup())}
+    function setDetailTab(tab){detailTab=tab;renderGroups()}
+    function selectedGroup(){return groups().find(g=>g.id===selectedGroupId)}
+    function nextStop(g){let date=selectedDate(),routes=(g.route||[]).filter(r=>r.to>=date||r.from>=date).sort((a,b)=>(a.from||'').localeCompare(b.from||''));let r=routes[0];return r?(r.hotel||'Otel bekleniyor')+' · '+(r.city||'Şehir bekleniyor')+' · '+shortDate(r.from):'Kayıt yok'}
+    const journeyMonths=new Map();
+    function journeyStops(group){
+      const rows=[...journeyMonths.values()].flatMap(item=>item.records||[]);
+      return groupJourneyStops(group,rows);
+    }
+    async function loadJourneyRegions(group){
+      const start=group.arrival?.slice(0,7),end=group.departure?.slice(0,7);
+      if(!start||!end)return;
+      const months=[];
+      let [year,month]=start.split('-').map(Number);
+      for(let i=0;i<12;i++){
+        const value=new Date(Date.UTC(year,month-1+i,1)).toISOString().slice(0,7);
+        if(value>end)break;
+        months.push(value);
+      }
+      await Promise.all(months.map(async value=>{
+        if(journeyMonths.get(value)?.records)return;
+        if(journeyMonths.get(value)?.pending)return journeyMonths.get(value).pending;
+        const pending=(async()=>{
+          try{
+            const response=await fetch('/api/operations-calendar?type=bolge&month='+value,{cache:'no-store'});
+            if(!response.ok)throw Error();
+            const result=await response.json();
+            if(!Array.isArray(result.records))throw Error();
+            journeyMonths.set(value,{records:result.records,live:result.live});
+          }catch{journeyMonths.delete(value);}
+        })();
+        journeyMonths.set(value,{pending});
+        await pending;
+      }));
+      if(selectedGroupId!==group.id)return;
+      document.querySelectorAll('[data-journey-group="'+group.id+'"]').forEach(element=>{
+        element.outerHTML=renderJourney(group);
+      });
+    }
+    function renderJourney(group){
+      const dayParts=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Istanbul',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());
+      const today=['year','month','day'].map(type=>dayParts.find(part=>part.type===type).value).join('-');
+      const stops=journeyStops(group);
+      const active=today>=group.arrival&&today<=group.departure;
+      const current=active?stops.findLastIndex((stop,index)=>stop.from<=today&&today<=(stop.to||stops[index+1]?.from||group.departure)):-1;
+      const status=current>=0?'Bugün · '+stops[current].city+' (programa göre)':
+        today<group.arrival?'Tur henüz başlamadı':today>group.departure?'Tur tamamlandı':'Bugünkü şehir için tarih bilgisi eksik';
+      const line=stops.map((stop,index)=>{
+        const tone=index===current?' current':stop.from<today?' past':'';
+        const dates=shortDate(stop.from)+(stop.to&&stop.to!==stop.from?' – '+shortDate(stop.to):'');
+        return '<li class="journey-stop'+tone+'"'+(index===current?' aria-current="step"':'')+'><strong>'+esc(stop.city)+'</strong><small>'+esc(dates)+'</small></li>';
+      }).join('');
+      return '<section class="journey" data-journey-group="'+Number(group.id)+'" aria-label="Şehir rotası"><h4>Şehir rotası</h4>'+
+        (line?'<p>'+esc(status)+'</p><div class="journey-scroll" tabindex="0" aria-label="Şehir durakları"><ol class="journey-line">'+line+'</ol></div>':
+          '<p>Şehir ve tarih eklemek için Rota ve otel sekmesini kullan.</p>')+'</section>';
+    }
+    function renderInlineDetail(op){let g=selectedGroup()||op.members[0];let members=op.members.length>1?'<div class="member-pills">'+op.members.map(m=>'<button type="button" class="member-pill '+(m.id===g.id?'active':'')+'" onclick="event.stopPropagation();selectMember('+m.id+')">'+esc(m.name)+'</button>').join('')+'</div>':'';return'<div class="detail-shell">'+members+'<div class="detail-top"><h3>'+esc(g.name)+'</h3><div><a class="text-button" href="/belgeler?grup='+Number(g.id)+'">Belgeler</a> <button type="button" class="text-button" onclick="openFullDetail('+g.id+')">Tam ekran</button><button type="button" class="icon-button" aria-label="Ayrıntıyı kapat" onclick="closeInline()">'+icon('close')+'</button></div></div>'+renderJourney(g)+'<div class="tabs" role="tablist">'+[['prep','Hazırlık'],['hotels','Rota ve otel'],['itinerary','Tur programı'],['notes','Notlar'],['confirmations','Teyitler']].map(x=>'<button type="button" role="tab" class="tab '+(detailTab===x[0]?'active':'')+'" onclick="setDetailTab(\''+x[0]+'\')">'+x[1]+'</button>').join('')+'</div>'+renderDetailBody(g)+'</div>'}
+    function closeInline(){expandedOperation=null;selectedGroupId=null;renderGroups()}
+    function renderDetailBody(g){if(detailTab==='confirmations')return '<button type="button" class="secondary-button" onclick="openGroupConfirmation('+g.id+')">Teyit ve teslim kayıtları</button>';if(detailTab==='prep')return'<div class="detail-grid"><label class="field">Rehber<input value="'+esc(g.guide)+'" onchange="editGroup('+g.id+',\'guide\',this.value)"></label><label class="field">Araç / plaka<input value="'+esc(g.vehicle||'')+'" placeholder="Araç veya plaka" onchange="editGroup('+g.id+',\'vehicle\',this.value)"></label><div class="field"><span>Sonraki durak</span><div class="next-stop">'+esc(nextStop(g))+'</div></div><label class="field">Kısa not<input value="'+esc(g.notes||'')+'" onchange="editGroup('+g.id+',\'notes\',this.value)"></label>'+(g.sheetNotes&&g.sheetNotes!==g.notes?'<div class="field field-wide"><span>Sheet notu</span><div class="next-stop">'+esc(g.sheetNotes)+'</div></div>':'')+'<div class="field field-wide"><span>Dosya hazırlık kontrolü</span><div class="check-list">'+statusDefs.map(([label,index,detail])=>'<label class="check-item"><input type="checkbox" '+(g.checks?.[index]?'checked':'')+' onchange="toggleGroupCheck('+g.id+','+index+',this.checked)"><span>'+detail+'</span></label>').join('')+'</div></div></div>';if(detailTab==='hotels')return'<div class="route-list">'+((g.route||[]).map((r,i)=>'<div class="route-card"><div class="route-card-grid"><label class="field">Otel<input value="'+esc(r.hotel||'')+'" onchange="editRoute('+g.id+','+i+',\'hotel\',this.value)"></label><label class="field">Şehir<input value="'+esc(r.city||'')+'" onchange="editRoute('+g.id+','+i+',\'city\',this.value)"></label><label class="field">Giriş<input type="date" value="'+esc(r.from||'')+'" onchange="editRoute('+g.id+','+i+',\'from\',this.value)"></label><button type="button" class="icon-button" aria-label="Otel kaydını sil" onclick="removeRoute('+g.id+','+i+')">'+icon('close')+'</button><label class="field">Çıkış<input type="date" value="'+esc(r.to||'')+'" onchange="editRoute('+g.id+','+i+',\'to\',this.value)"></label><label class="field field-wide">Konaklama notu<input value="'+esc(r.hotelNote||'')+'" onchange="editRoute('+g.id+','+i+',\'hotelNote\',this.value)"></label></div></div>').join('')||'<div class="empty">Henüz otel veya rota kaydı yok.</div>')+'<button type="button" class="secondary-button" onclick="addRoute('+g.id+')">Yeni otel veya durak ekle</button></div>';if(detailTab==='itinerary')return'<label class="field"><span>Tur programı</span><textarea onchange="editGroup('+g.id+',\'itinerary\',this.value)">'+esc(g.itinerary||'')+'</textarea></label>';return'<label class="field"><span>Operasyon notları</span><textarea onchange="editGroup('+g.id+',\'notes\',this.value)">'+esc(g.notes||'')+'</textarea></label>'}
+    function editGroup(id,key,value){let g=data.groups.find(x=>x.id===id);if(!g)return;g[key]=value;save();renderAll(false)}
+    function toggleGroupCheck(id,index,value){let g=data.groups.find(x=>x.id===id);if(!g)return;g.checks||=[false,false,false,false];g.checks[index]=value;save();renderAll(false)}
+    function addRoute(id){let g=data.groups.find(x=>x.id===id);g.route||=[];g.route.push({city:'İstanbul',hotel:'',from:'',to:'',hotelNote:''});save();renderGroups()}
+    function editRoute(id,index,key,value){let g=data.groups.find(x=>x.id===id);if(!g?.route?.[index])return;let next={...g.route[index],[key]:value};if(next.from&&next.to&&next.from>next.to){showToast('Çıkış tarihi girişten önce olamaz.');renderGroups();return}g.route[index]=next;save();renderGroups()}
+    function removeRoute(id,index){let g=data.groups.find(x=>x.id===id);g?.route?.splice(index,1);save();renderGroups()}
+    function openFullDetail(id){selectedGroupId=id;let g=selectedGroup();$('dialogContent').innerHTML='<div class="detail-top"><div><div class="eyebrow">GRUP AYRINTISI</div><h2 style="margin:5px 0 0">'+esc(g.name)+'</h2></div><button type="button" class="icon-button" aria-label="Pencereyi kapat" onclick="closeFullDetail()">'+icon('close')+'</button></div>'+renderJourney(g)+'<div class="tabs">'+[['prep','Hazırlık'],['hotels','Rota ve otel'],['itinerary','Tur programı'],['notes','Notlar'],['confirmations','Teyitler']].map(x=>'<button type="button" class="tab '+(detailTab===x[0]?'active':'')+'" onclick="fullTab(\''+x[0]+'\')">'+x[1]+'</button>').join('')+'</div><div id="fullBody">'+renderDetailBody(g)+'</div>';if(!$('fullDetail').open)$('fullDetail').showModal()}
+    function fullTab(tab){detailTab=tab;openFullDetail(selectedGroupId)}
+    function closeFullDetail(){$('fullDetail').close();renderGroups()}
+
+
+
+
+
+    function renderAll(resetSelection=true){
+      const month=selectedDate().slice(0,7);
+      $('month').value=month;
+      $('januaryLinks').hidden=month!=='2027-01';
+      $('monthTitle').textContent=new Intl.DateTimeFormat('tr-TR',{month:'long',year:'numeric'}).format(parseDate(selectedDate()));
+      document.querySelectorAll('[data-month]').forEach(button=>{
+        button.setAttribute('aria-pressed',String(button.dataset.month===month));
+        button.classList.toggle('active',button.dataset.month===month);
+      });
+updateGroupOwners(groups());renderNav();renderHero();renderSummary();renderGroups();applyPreferences();navigationState();drawConfirmAlerts();drawOperationsDesk();if(resetSelection&&expandedOperation&&!operations().some(o=>o.key===expandedOperation)){expandedOperation=null;selectedGroupId=null}}
+    function updateClock(){let d=lastSavedAt||new Date();$('lastUpdate').textContent='Son güncelleme '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')}
+    let stateSaveBlocked=false,stateSaveFailed=false,stateSaveSequence=0,stateSavePending=0,allowLeavingState=false;
+    const staleStateMessage='Başka bir sekmede değişiklik var. Bu ekrandaki taslak kaydedilmedi; yenilemeden önce değişikliklerini kopyala.';
+    async function putDashboardState(snapshot){
+      const response=await fetch('/api/state',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({...snapshot,revision:data.revision})});
+      if(response.status===409){stateSaveBlocked=true;throw Error(staleStateMessage)}
+      if(!response.ok)throw Error('Kaydetme başarısız. Sayfayı açık tut ve tekrar dene.');
+      return (await response.json()).revision;
+    }
+    function save(){
+      const snapshot=structuredClone(data);stateSaveSequence++;stateSavePending++;
+      saveChain=saveChain.catch(()=>{}).then(async()=>{if(stateSaveBlocked)return showToast(staleStateMessage,true);data.revision=await putDashboardState(snapshot);stateSaveFailed=false;lastSavedAt=new Date();updateClock()}).catch(error=>{stateSaveFailed=true;showToast(error.message,true);}).finally(()=>{stateSavePending--;});
+    }
+    async function canLeaveDesk(){
+      if(!fleetCanLeave())return false;
+      while(stateSavePending)await saveChain;
+      return !stateSaveFailed&&!stateSaveBlocked||window.confirm('Bazı değişiklikler kaydedilmedi. Yine de başka sekmeye geçilsin mi?');
+    }
+    if(typeof routeScope!=='undefined')routeScope.guard=canLeaveDesk;
+    document.querySelector('.rota-shell-header')?.addEventListener('click',async event=>{
+      const link=event.target.closest('a[href]');
+      if(!link||link.origin!==location.origin||link.target||event.button!==0||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey||!(stateSavePending||stateSaveFailed||stateSaveBlocked))return;
+      if(typeof routeScope!=='undefined'&&['/','/gruplar','/bolge-girisi','/transferler','/arac','/kontratlar','/ayarlar'].includes(link.pathname))return;
+      event.preventDefault();
+      if(!await canLeaveDesk())return;
+      allowLeavingState=true;location.assign(link.href);
+    },typeof routeScope!=='undefined'?{signal:routeScope.signal}:undefined);
+    window.addEventListener('beforeunload',event=>{
+      if(!allowLeavingState&&(stateSavePending||stateSaveFailed||stateSaveBlocked)){event.preventDefault();event.returnValue='';}
+    });
+    function showToast(message,persistent=false){let el=$('toast');el.textContent=message;el.classList.add('show');clearTimeout(showToast.timer);if(!persistent)showToast.timer=setTimeout(()=>el.classList.remove('show'),4500)}
+    function exportData(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));a.download='rota-operasyon-'+selectedDate()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+    let lastTourDay=currentIstanbulDay();
+    setInterval(()=>{
+      const day=currentIstanbulDay();
+      if(day!==lastTourDay){lastTourDay=day;renderGroups();}
+    },60000);
+    $('groupOwner').addEventListener('change',renderGroups);
+    $('filterRow').addEventListener('click',event=>{const button=event.target.closest('[data-group-filter]');if(button){activeFilter=button.dataset.groupFilter;renderGroups();}});
+    $('search').addEventListener('input',()=>{if(activeSection!=='groupsSection')showSection('groupsSection',false);renderGroups()});$('date').addEventListener('change',()=>renderAll());$('openSettings').onclick=openSettings;$('settingsCancel').onclick=()=>$('settingsDialog').close();$('settingsReset').onclick=()=>{$('settingsSections').querySelectorAll('input').forEach(input=>input.checked=sectionDefaults[input.name])};$('settingsForm').onsubmit=async event=>{event.preventDefault();const submit=event.currentTarget.querySelector('[type=submit]');submit.disabled=true;$('settingsError').textContent='';try{const sections={...preferences().sections,...Object.fromEntries(sectionOptions.map(([key])=>[key,event.currentTarget.elements[key].checked]))};await savePreferences(sections);$('settingsDialog').close();showToast('Kişisel ayarların kaydedildi.')}catch(error){$('settingsError').textContent=error.message}finally{submit.disabled=false}};$('dateButton').onclick=()=>{if($('date').showPicker)$('date').showPicker()};document.addEventListener('keydown',event=>{if((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==='k'){event.preventDefault();if(activeSection==='todaySection'){if(window.rotaNavigate)window.rotaNavigate('/gruplar?ara=1');else location.assign('/gruplar?ara=1');}else $('search').focus()}if(event.key==='Escape'&&expandedOperation){closeInline()}});$('fullDetail').addEventListener('click',event=>{if(event.target===$('fullDetail'))closeFullDetail()});
+    /* REFERENCE_CLIENT */
+    const monthQuery=new URLSearchParams(location.search).get('ay');
+    const openingMonth=/^\d{4}-(0[1-9]|1[0-2])$/.test(monthQuery||'')?monthQuery:rdCurrent().slice(0,7);
+    const todayAtOpen=rdCurrent();
+    const fromLink=rotaQuery.get('gun');
+    $('date').value=/^20\d\d-\d\d-\d\d$/.test(fromLink||'')?fromLink:todayAtOpen.startsWith(openingMonth+'-')?todayAtOpen:openingMonth+'-01';
+    function pickMonth(month){
+      if(!month)return;
+      const today=localISO();
+      $('date').value=today.startsWith(month)?today:month+'-01';
+      expandedOperation=null;selectedGroupId=null;activeFilter='all';
+      const url=new URL(location.href);
+      url.searchParams.set('ay',month);url.searchParams.delete('gun');
+      history.replaceState(null,'',url);
+      renderAll();
+    }
+    $('month').onchange=event=>pickMonth(event.target.value);
+    document.querySelectorAll('[data-month]').forEach(button=>button.onclick=()=>pickMonth(button.dataset.month));
+    $('addGroup').disabled=true;
+    $('addGroup').onclick=()=>{
+      const form=$('groupForm');
+      form.reset();form.elements.arrival.value=selectedDate();form.elements.departure.value=selectedDate();
+      $('groupError').textContent='';$('groupDialog').showModal();
+    };
+    $('cancelGroup').onclick=()=>$('groupDialog').close();
+    $('groupForm').onsubmit=async event=>{
+      event.preventDefault();
+      const form=event.currentTarget;
+      const group=Object.fromEntries(new FormData(form));
+      group.name=group.name.trim();
+      if(!group.name||group.departure<group.arrival){
+        $('groupError').textContent='Grup kodunu ve geçerli giriş/çıkış tarihlerini gir.';
+        return;
+      }
+      if(data.groups.some(item=>item.name.trim().toLocaleUpperCase('tr-TR')===group.name.toLocaleUpperCase('tr-TR'))){
+        $('groupError').textContent='Bu grup kodu zaten kayıtlı.';
+        return;
+      }
+      const submit=form.querySelector('[type=submit]');
+      submit.disabled=true;
+      try{
+        await saveChain;
+        const id=data.groups.reduce((max,item)=>Math.max(max,Number(item.id)||0),0)+1;
+        const next={...data,groups:[...data.groups,{...group,id,pax:Number(group.pax),manual:true,checks:[false,false,false,false],route:[],itinerary:'',notes:''}]};
+        if(stateSaveBlocked)throw Error(staleStateMessage);
+        stateSaveSequence++;next.revision=await putDashboardState(next);
+        data=next;stateSaveFailed=false;lastSavedAt=new Date();updateClock();
+        $('groupDialog').close();pickMonth(group.arrival.slice(0,7));
+        showToast('Grup eklendi.');
+      }catch(error){$('groupError').textContent=error.message||'Grup kaydedilemedi. Tekrar dene.';}
+      finally{submit.disabled=false;}
+    };
+    /* TRANSFER_CLIENT */
+    /* TRANSFER_IMPORT_CLIENT */
+    /* MONTHLY_CLIENT */
+    /* CONFIRM_CLIENT */
+    /* CALENDAR_CLIENT */
+    /* HANDOVER_CLIENT */
+    /* FIELD_CLIENT */
+    function openGroupConfirmation(id){const group=data.groups.find(g=>g.id===id);if(group)openConfirmations(group);}
+    /* FLEET_CLIENT */
+    /* PROJECT_SCRIPT */
+    if(typeof routeScope!=='undefined'){
+      // The existing calendar markup calls this controller from inline browser events.
+      const handlers={rotaRegionDesign,openOperation,selectMember,setDetailTab,closeInline,openFullDetail,closeFullDetail,fullTab,editGroup,editRoute,toggleGroupCheck,addRoute,removeRoute,showSection,openGroupConfirmation};
+      Object.assign(globalThis,handlers);
+      routeScope.clean(()=>{for(const [key,fn] of Object.entries(handlers))if(globalThis[key]===fn)delete globalThis[key]});
+      routeScope.route=url=>{
+        const path=url.pathname.replace(/\/$/,'')||'/',q=url.searchParams;
+        const section=({'/bolge-girisi':'regionDesk','/transferler':'operationsDesk','/arac':'fleet','/ayarlar':'settings','/is-takibi':'workSection'})[path]||'todaySection';
+        const gun=q.get('gun'),ay=q.get('ay');
+        if(/^20\d\d-\d\d-\d\d$/.test(gun||''))$('date').value=gun;
+        else if(/^20\d\d-(0[1-9]|1[0-2])$/.test(ay||'')&&!selectedDate().startsWith(ay))$('date').value=ay+'-01';
+        if(section==='operationsDesk')transferMode=transferDefaultTab(q);
+        if(section==='regionDesk')supplementaryData(section).month=ay||selectedDate().slice(0,7);
+        showSection(section,false);
+        const target=section==='operationsDesk'&&transferMode==='field'&&q.get('teyit')&&data.groups.find(g=>String(g.id)===q.get('teyit'));
+        if(target)openConfirmations(target);
+      };
+    }
+    rdSetup();renderNav();showSection(activeSection,false);refreshConfirmations().catch(()=>{});
+    Promise.all([fetch('/api/state',{cache:'no-store'}),fetch('/api/account',{cache:'no-store'})]).then(async([stateResponse,accountResponse])=>{if(!stateResponse.ok||!accountResponse.ok)throw Error();return Promise.all([stateResponse.json(),accountResponse.json()])}).then(([state,user])=>{data=state;account=user;$('teamAdminLink').hidden=user.role!=='owner';$('accountName').textContent=user.displayName||'Kullanıcı';groupsReady=true;if(rotaQuery.get('teyit')&&document.querySelector('main.surface').dataset.rotaActive==='confirmations'){const target=data.groups.find(g=>String(g.id)===rotaQuery.get('teyit'));if(target)openConfirmations(target);}applyDecemberGuideGroups();if(programData)drawProgram();if(programSelected)drawProgramDetail(programSelected);$('addGroup').disabled=false;lastSavedAt=new Date();renderAll();updateClock()}).catch(()=>{showToast('Kayıtlar yüklenemedi. Sayfayı yenileyerek tekrar dene.');$('rdTimeline').textContent='Grup kayıtları yüklenemedi.'});
+  </script>
+</body>
+</html>

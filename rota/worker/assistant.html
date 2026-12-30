@@ -1,0 +1,40 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Rota · Grup kayıt asistanı</title>
+<style>
+:root{font:100%/1.5 system-ui,sans-serif;color:#27241d;background:#f6f4ef}*{box-sizing:border-box}main{max-width:55rem;margin:auto;padding:clamp(1rem,3vw,2rem)}h1{line-height:1.12;font-size:clamp(1.85rem,5vw,2.55rem);margin:.45rem 0}h2,h3{margin:.15rem 0 .5rem}p{margin:.4rem 0 .8rem}.muted{color:#5c554b}a{color:#1b5fb8}button,textarea,select{font:inherit;color:inherit}section,article{background:white;border:1px solid #dfd8cd;border-radius:1rem;padding:1rem;margin:1rem 0}label{display:grid;gap:.32rem;margin:.75rem 0}textarea,select{width:100%;border:1px solid #9b9080;border-radius:.6rem;padding:.65rem;background:white}button{padding:.5rem .8rem;min-height:2.65rem;background:var(--bg-card, #fff);border:1px solid #82796d;border-radius:.6rem;cursor:pointer}button[type=submit]{background:#24211d;color:#fff}button:disabled{cursor:wait;opacity:.6}button:focus-visible,textarea:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #245bab;outline-offset:3px}.chips{display:flex;flex-wrap:wrap;gap:.5rem;margin:.7rem 0}.error{color:#942f1c}.result ul{padding-inline-start:1.45rem}.result li{overflow-wrap:anywhere}
+</style></head><body><main><a href="/#operasyon-masasi">Rota planı</a><h1>Grup kayıt asistanı</h1><p class="muted">Bir grup seçip Rota’daki kayıtlarını sor. Yanıtın dayandığı kaynağı açabilirsin. Bu ekran kayıtları değiştirmez ve sorunu dışarı göndermez.</p>
+<section><form id="ask"><label>Yalnız bu grup<select name="group" required><option value="">Grup seç</option></select></label><label>Soru<textarea name="question" rows="2" maxlength="240" required placeholder="Örn. Otel giriş ve çıkışları ne zaman?"></textarea></label>
+<div class="chips" aria-label="Hazır sorular" id="examples"></div><button type="submit">Kayıtlarda ara</button></form></section>
+<p id="status" role="status" aria-live="polite"></p><div id="result" class="result"></div></main><script>
+const $=id=>document.getElementById(id),ask=$('ask'),group=ask.elements.group,question=ask.elements.question,endpoint='/api/rota-assistant';
+const make=(tag,t,c)=>{const a=document.createElement(tag);if(t!=null)a.textContent=t;if(c)a.className=c;return a;};
+const message=(t,error=false)=>{$('status').textContent=t;$('status').classList.toggle('error',error);};
+async function api(body){const r=await fetch(endpoint,body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{cache:'no-store'});const j=await r.json();if(!r.ok)throw Error(j.error||'Kayıtlar okunamadı.');return j;}
+group.onchange=()=>{$('result').replaceChildren();message('');};
+let pending=false;
+ask.onsubmit=async e=>{
+  e.preventDefault();if(pending)return;pending=true;
+  const b=ask.querySelector('button[type=submit]'),q=question.value,id=Number(group.value);
+  group.disabled=true;b.disabled=true;$('result').replaceChildren();message('Grup kayıtları okunuyor…');
+  try{
+    const d=await api({group:id,question:q}),result=$('result');
+    message(d.note);result.append(make('h2',d.group.name));
+    for(const row of d.records){
+      const a=make('article');a.append(make('h3',row.title));
+      if(row.warning)a.append(make('p',row.warning,'error'));
+      if(row.lines.length){
+        const list=make('ul');for(const line of row.lines)list.append(make('li',line));a.append(list);
+      }else if(!row.warning)a.append(make('p','Bu gruba ait kayıt bulunamadı.','muted'));
+      const source=make('a','Kaynak: '+row.source.label);source.href=row.source.url;a.append(source);
+      result.append(a);
+    }
+  }catch(e){message(e.message,true);}finally{pending=false;group.disabled=false;b.disabled=false;}
+};
+api().then(d=>{
+  for(const g of d.groups)group.add(new Option(g.name+(g.arrival?' · '+g.arrival:''),g.id));
+  const sel=new URL(location.href).searchParams.get('grup');
+  if(d.groups.some(g=>String(g.id)===sel))group.value=sel;
+  for(const label of Object.values(d.examples)){
+    const b=make('button',label);b.type='button';b.onclick=()=>{question.value=label;question.focus();};$('examples').append(b);
+  }
+}).catch(e=>message(e.message,true));
+</script></body></html>

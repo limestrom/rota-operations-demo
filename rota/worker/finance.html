@@ -1,0 +1,209 @@
+<!doctype html><html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rota · Grup finansı</title>
+<style>
+:root{font:16px/1.5 system-ui,sans-serif;color:#222320;background:#f6f4ef}*{box-sizing:border-box}body{margin:0}.shell{max-width:76rem;margin:auto;padding:1.1rem 1rem 3rem}header,.bar{display:flex;flex-wrap:wrap;align-items:center;gap:.8rem}header a[hidden]{display:none}header strong{margin-right:auto;letter-spacing:.14em}a{color:#2a5c52;text-underline-offset:.2rem}h1{margin-bottom:.1rem;line-height:1.13}h2,h3{margin:0 0 .65rem}[hidden]{display:none!important}.card{background:#fffefa;border:1px solid #dfddd1;border-radius:14px;padding:1rem;margin-top:1rem}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr));gap:.8rem}.selector{grid-template-columns:repeat(2,minmax(0,1fr))}label{display:grid;align-content:start;gap:.3rem;font-weight:600}input,select,button{font:inherit;color:inherit;min-width:0;min-height:2.7rem;border:1px solid #bcbeb3;border-radius:8px;background:#fff;padding:.35rem .55rem}button{cursor:pointer;background:#f5f4ef}.primary{background:#2a5c52;color:white;border-color:#2a5c52;font-weight:600}button[aria-selected=true]{background:var(--emerald-soft);border-color:var(--emerald);color:var(--emerald)}button:disabled{opacity:.56;cursor:default}.muted{color:#535b52}.error{color:#912f27}.scroll{overflow-x:auto}.scroll:focus-visible{outline:2px solid #2a5c52}table{border-collapse:collapse;width:100%;text-align:left}th,td{border-bottom:1px solid #e8e4d9;padding:.55rem;vertical-align:top}th{background:#f4f2ea;white-space:nowrap}.money{white-space:nowrap;font-variant-numeric:tabular-nums}fieldset{margin:.7rem 0;border:1px solid #dddace;border-radius:9px}details{margin-top:.9rem}summary{cursor:pointer;font-weight:600}.inline{margin-top:.7rem}.totals{display:grid;grid-template-columns:repeat(auto-fit,minmax(10rem,1fr));gap:.65rem}.metric{background:#f4f2ea;padding:.7rem;border-radius:7px}.metric b{display:block;font-size:1.12rem}.metric span{color:#515a51}.entries ul{padding-inline-start:1.25rem}.entries li{margin-bottom:.4rem}#alerts p:empty{margin:0}
+@media(max-width:600px){.selector{grid-template-columns:1fr}.shell{padding-inline:.7rem}header{gap:.55rem}}
+</style><body><main class="shell">
+<header><strong>ROTA</strong><a id="docs" href="/belgeler">Grup belgeleri</a><a id="excel" href="/grup-excel">Excel aktarımı</a><a href="/#operasyon-masasi">Operasyon masası</a></header>
+<h1>Grup finansı</h1><p class="muted">Gelir, gider, tahsilat ve hakediş takibi. Buradaki kayıtlar fatura düzenlemez, para göndermez veya tahsilat başlatmaz.</p>
+<section class="card grid selector"><label>Grup ara<input id="search" type="search" placeholder="Grup adı veya geliş tarihi"></label><label>Grup<select id="group"><option value="">Grup seç</option></select></label></section>
+<div id="alerts"><p id="status" role="status"></p><p id="error" class="error" role="alert"></p></div>
+<section id="work" hidden>
+<div class="card bar" role="tablist" aria-label="Finans görünümü">
+<button type="button" role="tab" aria-selected="true" aria-controls="ledger" id="pickLedger">Kayıtlar</button><button type="button" role="tab" aria-selected="false" aria-controls="closure" id="pickClose">Kapanış önizlemesi</button>
+</div>
+<div id="ledger" role="tabpanel" aria-labelledby="pickLedger">
+<section class="card"><h2>Grup özeti</h2><div id="summary"></div></section>
+<section class="card"><h2>Finans kalemi ekle</h2>
+<form id="entry"><div class="grid">
+<label>Tür<select name="kind"></select></label><label>Kalem<select name="category"></select></label><label>Aşama<select name="stage"></select></label>
+<label>Açıklama / hakediş sahibi<input name="item" maxlength="160" required></label><label>Tutar<input name="amount" inputmode="decimal" placeholder="Örn. 120,50" required></label><label>Para birimi<input name="currency" value="USD" maxlength="3" list="units" required></label>
+<label>Tarih<input type="date" name="date" required></label><label>Belge / kaynak<input name="source" maxlength="160"></label>
+</div><button class="primary inline" type="submit">Kalemi kaydet</button></form>
+<datalist id="units"><option value="USD"><option value="EUR"><option value="TRY"><option value="GBP"></datalist></section>
+<section class="card"><h2>Excel tutar taslakları</h2><p class="muted">Bir taslak, türünü ve aşamasını seçip kaydetmedikçe finansa girmez.</p><div id="drafts"></div></section>
+<section class="card entries"><h2>Grup kayıtları</h2><div id="entries"></div></section>
+<section class="card"><h2>İşlem geçmişi</h2><div id="history"></div></section></div>
+<div id="closure" role="tabpanel" aria-labelledby="pickClose" hidden>
+<section class="card"><h2>PAX ve balon karşılaştırması</h2><div id="paxSummary"></div>
+<form id="counts" class="inline"><div class="grid"><label>Gerçekleşen grup PAX<input name="pax" inputmode="numeric" placeholder="Bilinmiyorsa boş bırak"></label><label>Gerçekleşen balon PAX<input name="balloon" inputmode="numeric" placeholder="Bilinmiyorsa boş bırak"></label><label>Teyit kaynağı<input name="source" maxlength="160" placeholder="Örn. rehber saha teyidi"></label></div><button type="submit" class="inline">Teyitli adetleri kaydet</button></form>
+<p class="muted">Kayıtlı balon satış PAX’ı, gerçekleşen uçuş PAX’ı değildir.</p><button type="button" id="loadBalloon">Balon listesini karşılaştır</button><div id="balloonRows" aria-live="polite"></div>
+</section>
+<section class="card"><h2>Para birimine göre kapanış</h2><p class="muted">Yalnızca önizleme. Boş alan kayıt olmadığını gösterir. Kur dönüşümü, fatura veya ödeme oluşturulmaz.</p><div id="closing"></div></section>
+</div></section></main>
+<script>
+'use strict';
+/* FIN_CLIENT */
+const $=id=>document.getElementById(id);
+let groups=[],data=null,busy=false,token=0,balloonToken=0;
+function node(tag,value,cls){
+  const x=document.createElement(tag);
+  if(value!==null&&value!==undefined)x.textContent=String(value);
+  if(cls)x.className=cls;
+  return x;
+}
+const msg=(v='',error=false)=>{$(error?'error':'status').textContent=v;};
+async function api(url,opt){const res=await fetch(url,opt),d=await res.json();if(!res.ok)throw Error(d.error||'İşlem tamamlanamadı.');return d;}
+function options(s,items){s.replaceChildren(...Object.entries(items).map(([k,v])=>new Option(v,k)));}
+function button(name,fn){const b=node('button',name);b.type='button';b.onclick=fn;return b;}
+function table(headers,rows){
+  const box=node('div',null,'scroll');box.tabIndex=0;box.setAttribute('aria-label',headers[0]+' tablosu');box.setAttribute('role','region');
+  const t=node('table'),h=t.createTHead().insertRow(),b=t.createTBody();
+  for(const label of headers){const th=node('th',label);th.scope='col';h.append(th);}
+  for(const row of rows){const r=b.insertRow();for(const val of row)r.append(node('td',val??'—'));}
+  box.append(t);return box;
+}
+function metrics(items){
+  const wrap=node('div',null,'totals');
+  for(const [label,value] of items){const d=node('div',null,'metric');d.append(node('span',label),node('b',value??'—'));wrap.append(d);}
+  return wrap;
+}
+const cash=(r,n)=>new Intl.NumberFormat('tr-TR',{style:'currency',currency:r.currency,currencyDisplay:'code',minimumFractionDigits:r.digits,maximumFractionDigits:r.digits}).format(n/10**r.digits);
+function totals(){
+  const sum=$('summary'),close=$('closing');sum.replaceChildren();close.replaceChildren();
+  if(!data.totals.length){for(const x of [sum,close])x.append(node('p','Henüz finans kalemi yok.','muted'));return;}
+  for(const r of data.totals){
+    sum.append(node('h3',r.currency,'inline'),metrics([['Gelir · gerçekleşen',r.actualCount?cash(r,r.actualIncome):null],['Gider · gerçekleşen',r.actualCount?cash(r,r.actualExpense):null],['Tahsil edildi',r.actualCount?cash(r,r.collected):null],['Açık alacak',r.actualCount?cash(r,r.receivable):null],['Açık gider borcu',r.actualCount?cash(r,r.payable):null],['Açık personel hakedişi',r.actualCount?cash(r,r.staffDue):null]]));
+    close.append(node('h3',r.currency,'inline'),metrics([['Plan gelir',r.planCount?cash(r,r.plannedIncome):null],['Plan gider + hakediş',r.planCount?cash(r,r.plannedExpense+r.plannedStaff):null],['Gerçekleşen gelir',r.actualCount?cash(r,r.actualIncome):null],['Gerçekleşen gider',r.actualCount?cash(r,r.actualExpense):null],['Gerçekleşen hakediş',r.actualCount?cash(r,r.actualStaff):null],['Ödenmiş hakediş',r.actualCount?cash(r,r.staffPaid):null],['Tahsil edildi',r.actualCount?cash(r,r.collected):null],['Açık alacak',r.actualCount?cash(r,r.receivable):null],['Ödenmiş gider',r.actualCount?cash(r,r.paid):null],['Açık gider borcu',r.actualCount?cash(r,r.payable):null],['Açık hakediş',r.actualCount?cash(r,r.staffDue):null],['Gerçekleşen net',r.actualCount?cash(r,r.net):null]]));
+    close.append(table(['Kalem','Plan gelir','Plan çıkış','Gerçekleşen gelir','Gerçekleşen çıkış','Net fark'],['citytax','tips','balloon','general'].map(k=>{
+      const c=r.cats[k],p=c.planCount,a=c.actualCount;
+      return [finCats[k],p?cash(r,c.plannedIncome):null,p?cash(r,c.plannedOut):null,a?cash(r,c.actualIncome):null,a?cash(r,c.actualOut):null,p&&a?cash(r,c.actualIncome-c.actualOut-c.plannedIncome+c.plannedOut):null];
+    })));
+  }
+}
+function rowForm(el){return Object.fromEntries(new FormData(el).entries());}
+function parseMoney(amount,currency){
+  const v=String(amount??'').trim(),format=v.includes(',')?'tr':'plain';
+  return gxMoney(v,currency,format);
+}
+function picker(title,name,values){const l=node('label',title),s=node('select');s.name=name;options(s,values);l.append(s);return l;}
+function input(title,name,type='text',required=false){const l=node('label',title),n=node('input');n.name=name;n.type=type;n.required=required;if(type==='text')n.maxLength=160;l.append(n);return l;}
+function revert(target,id){
+  const reason=window.prompt('Bu kayıt neden geri alınıyor?');
+  if(reason?.trim())post({action:'void',target,id,note:reason.trim()});
+}
+function entries(){
+  const panel=$('entries');panel.replaceChildren();
+  if(!data.state.entries.length){panel.append(node('p','Henüz kayıt yok.','muted'));return;}
+  for(const r of [...data.state.entries].reverse()){
+    const d=node('details'),remaining=r.minor-finSettled(r,data.state);
+    d.append(node('summary',r.item+' · '+cash(r,r.minor)+' · '+finStages[r.stage]+(r.voided?' · Geri alındı':'')),
+      node('p',[finKinds[r.kind],finCats[r.category],r.date,r.source,r.actor].filter(Boolean).join(' · '),'muted'));
+    if(r.voided){d.append(node('p',r.voided.note));panel.append(d);continue;}
+    if(r.stage==='actual'){
+      const received=r.kind==='income',eventName=received?'Tahsilat':'Ödeme';
+      const status=remaining===0?(received?'Tam tahsil edildi':'Tam ödendi'):remaining===r.minor?'Bekliyor':'Kısmi';
+      d.append(node('p',status+' · Açık: '+cash(r,remaining)));
+      const list=node('ul');
+      for(const x of data.state.settlements.filter(s=>s.entryId===r.id)){
+        const li=node('li',x.date+' · '+cash(x,x.minor)+' · '+x.source+(x.voided?' · Geri alındı: '+x.voided.note:' '));
+        if(!x.voided)li.append(button('Kaydı geri al',()=>revert('settlement',x.id)));
+        list.append(li);
+      }
+      if(list.children.length)d.append(list);
+      if(remaining>0){
+        const f=node('form'),grid=node('div',null,'grid'),amt=input(eventName+' tutarı · '+r.currency,'amount','text',true);
+        amt.lastElementChild.inputMode='decimal';
+        grid.append(amt,input('Tarih','date','date',true),input('Teyit kaynağı','source','text',true));
+        const b=node('button',eventName+' kaydını ekle','inline');b.type='submit';
+        f.append(grid,b);f.onsubmit=e=>{e.preventDefault();const v=rowForm(f),m=parseMoney(v.amount,r.currency);if(!m)return msg('Tutarı örnekteki gibi yaz (120,50).',true);post({action:'settlement',entryId:r.id,minor:m.minor,date:v.date,source:v.source});};
+        d.append(f);
+      }
+    }
+    const b=button('Kalemi geri al',()=>revert('entry',r.id));b.className='inline';d.append(b);panel.append(d);
+  }
+}
+function drafts(){
+  const list=$('drafts');list.replaceChildren();
+  if(!data.drafts.length){list.append(node('p','Sınıflandırılmamış tutar taslağı yok.','muted'));return;}
+  for(const r of data.drafts){
+    const d=node('details'),f=node('form'),grid=node('div',null,'grid'),b=node('button','Taslağı sınıflandır ve kaydet','inline primary');
+    d.append(node('summary',r.item+' · '+cash(r,r.minor)+(r.date?' · '+r.date:'')));
+    grid.append(picker('Tür','kind',finKinds),picker('Kalem','category',finCats),picker('Aşama','stage',finStages));
+    if(!r.date)grid.append(input('Tarih','date','date',true));
+    b.type='submit';f.append(grid,b);d.append(f);list.append(d);
+    f.onsubmit=e=>{e.preventDefault();post({action:'draft',draft:r.key,importRevision:data.importRevision,row:rowForm(f)});};
+  }
+}
+function render(){
+  $('work').hidden=!data;if(!data)return;
+  totals();entries();drafts();
+  const {counts,history}=data.state,planned=data.group.pax,actual=counts?.pax;
+  $('paxSummary').replaceChildren(metrics([['Plan PAX · Grup dosyası',planned],['Gerçekleşen PAX',actual],['PAX farkı',planned!=null&&actual!=null?actual-planned:null],['Gerçekleşen balon PAX',counts?.balloon]]));
+  if(counts?.source)$('paxSummary').append(node('p','Teyit: '+counts.source,'muted'));
+  for(const k of ['pax','balloon','source'])$('counts').elements[k].value=counts?.[k]??'';
+  const h=$('history');h.replaceChildren();
+  h.append(history.length?table(['İşlem','Zaman (İstanbul)','Kullanıcı'],[...history].reverse().map(x=>[x.event,new Date(x.addedAt).toLocaleString('tr-TR',{timeZone:'Europe/Istanbul'}),x.actor])):node('p','Henüz işlem yok.','muted'));
+}
+const endpoint=id=>'/api/group-finance?group='+encodeURIComponent(id);
+async function post(body){
+  if(!data||busy)return false;
+  busy=true;$('group').disabled=true;msg();msg('',true);
+  try{
+    data=await api(endpoint(data.group.id),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...body,revision:data.revision})});
+    render();msg('Rota kaydı güncellendi. Dış işlem yapılmadı.');return true;
+  }catch(e){msg(e.message,true);return false;}finally{busy=false;$('group').disabled=false;}
+}
+async function openGroup(id){
+  if(busy)return;
+  data=null;$('work').hidden=true;
+  const req=++token;++balloonToken;$('loadBalloon').disabled=false;$('balloonRows').replaceChildren();
+  msg();msg('',true);
+  if(!id)return;
+  try{
+    const d=await api(endpoint(id));if(req!==token)return;data=d;render();
+    $('entry').reset();$('docs').href='/belgeler?grup='+id;$('excel').href='/grup-excel?grup='+id;
+    if(new URL(location.href).searchParams.get('grup')!==id)history.replaceState(null,'','?grup='+encodeURIComponent(id));
+  }catch(e){if(req===token)msg(e.message,true);}
+}
+function groupOptions(){
+  const q=$('search').value.trim().toLocaleLowerCase('tr-TR'),old=$('group').value;
+  $('group').replaceChildren(new Option('Grup seç',''),...groups.filter(g=>String(g.id)===old||[g.name,g.arrival].join(' ').toLocaleLowerCase('tr-TR').includes(q)).map(g=>new Option(g.name+(g.arrival?' · '+g.arrival:''),g.id)));
+  $('group').value=old;
+}
+async function balloon(){
+  if(!data)return;
+  const g=data.group,req=++balloonToken,target=$('balloonRows');
+  if(!g.arrival){target.textContent='Geliş tarihi olmadan balon listesiyle güvenli eşleşme yapılamaz.';return;}
+  $('loadBalloon').disabled=true;target.textContent='Balon listesi okunuyor…';
+  try{
+    let m=g.arrival.slice(0,7),stop=(g.departure||g.arrival).slice(0,7);
+    const more=[];while(m<=stop&&more.length<6){more.push(m);const [y,n]=m.split('-').map(Number);m=n===12?(y+1)+'-01':y+'-'+String(n+1).padStart(2,'0');}
+    const results=await Promise.allSettled(more.map(m=>api('/api/operations-calendar?type=balon&month='+m)));
+    if(req!==balloonToken)return;
+    target.replaceChildren();
+    const good=results.filter(x=>x.status==='fulfilled').map(x=>x.value),rows=finMatchesBalloon(good.flatMap(x=>x.records),g);
+    if(good.length!==more.length||m<=stop)target.append(node('p','Turun tüm ayları okunamadı. Sonuç eksik olabilir.','error'));
+    if(!rows.length)target.append(node('p',good.length?'Okunabilen balon satırlarında gün ve grup kodu birebir eşleşmedi.':'Balon kaynağı şu anda okunamadı.','muted'));
+    else target.append(table(['Kaynak tarihi','Grup','Grup PAX (Sheet)','Satış PAX','Firma / durum'],rows.map(r=>[r[0],r[1],r[3],r[2],[r[4],r[5]].filter(Boolean).join(' · ')])));
+    if(good.length)target.append(node('p',good.map(x=>x.month+': '+(x.live?'canlı Sheet':'tarihli kopya')+(x.checked?' · '+x.checked.slice(0,10):'')).join(' | '),'muted'));
+  }catch{if(req===balloonToken)target.textContent='Balon listesi karşılaştırılamadı.';}
+  finally{if(req===balloonToken)$('loadBalloon').disabled=false;}
+}
+$('group').onchange=()=>openGroup($('group').value);
+$('search').oninput=groupOptions;$('loadBalloon').onclick=balloon;
+function tab(close){
+  $('ledger').hidden=close;$('closure').hidden=!close;
+  $('pickLedger').setAttribute('aria-selected',String(!close));$('pickClose').setAttribute('aria-selected',String(close));
+  $('pickLedger').tabIndex=close?-1:0;$('pickClose').tabIndex=close?0:-1;
+}
+$('pickLedger').onclick=()=>tab(false);$('pickClose').onclick=()=>tab(true);tab(false);
+for(const id of ['pickLedger','pickClose'])$(id).onkeydown=e=>{
+  if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;e.preventDefault();
+  const close=e.key==='End'||e.key!=='Home'&&id==='pickLedger';tab(close);$(close?'pickClose':'pickLedger').focus();
+};
+for(const [k,v] of Object.entries({kind:finKinds,category:finCats,stage:finStages}))options($('entry').elements[k],v);
+$('entry').onsubmit=async e=>{
+  e.preventDefault();const v=rowForm($('entry')),m=parseMoney(v.amount,v.currency);
+  if(!m)return msg('Geçerli para birimini ve 120,50 gibi bir tutarı yaz.',true);
+  if(await post({action:'entry',row:{...v,...m}}))$('entry').reset();
+};
+$('counts').onsubmit=e=>{e.preventDefault();post({action:'counts',...rowForm($('counts'))});};
+(async()=>{try{
+  const account=await api('/api/account');
+  if(account.role==='accounting')for(const a of document.querySelectorAll('main.shell>header a'))a.hidden=true;
+  const res=await api('/api/group-finance');groups=res.groups;groupOptions();
+  const id=new URL(location.href).searchParams.get('grup');
+  if(id&&groups.some(g=>String(g.id)===id)){$('group').value=id;await openGroup(id);}
+}catch(e){msg(e.message,true);}})();
+</script></body></html>

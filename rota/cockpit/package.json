@@ -1,0 +1,31 @@
+{
+  "name": "rota-operations",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev:api": "wrangler dev",
+    "dev:web": "vite",
+    "build:web": "vite build",
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.web.json --noEmit",
+    "db:migrate:local": "wrangler d1 migrations apply rota-db --local",
+    "db:migrate:remote": "wrangler d1 migrations apply rota-db --remote",
+    "db:backup:remote": "wrangler d1 export rota-db --remote --output=./backup-rota-db.sql",
+    "deploy": "npm run build:web && wrangler deploy"
+  },
+  "dependencies": {
+    "@tanstack/react-query": "5.108.9",
+    "hono": "4.13.28",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "4.20260702.1",
+    "@types/node": "24.19.5",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "5.2.0",
+    "esbuild": "0.25.12",
+    "typescript": "5.9.3",
+    "vite": "7.3.8"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "name": "rota-v123-standalone",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "setup": "npm ci --prefix cockpit --ignore-scripts --no-audit --no-fund",
+    "build": "bash scripts/build.sh",
+    "start": "node standalone/local.mjs",
+    "test": "node --test tests/*.test.mjs"
+  }
+}

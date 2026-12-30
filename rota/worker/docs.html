@@ -1,0 +1,156 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Rota · Grup belgeleri</title>
+<style>
+:root{font:16px system-ui,sans-serif;color:#211f1a;background:#f6f4ef}*{box-sizing:border-box}body{margin:0}.shell{max-width:72rem;margin:auto;padding:1rem 1.1rem 3rem}.top,.actions{display:flex;gap:.6rem;align-items:center;flex-wrap:wrap}.top{justify-content:space-between}.top a{color:#245788}h1{font-size:clamp(2rem,6vw,3rem);margin:.6rem 0}.muted{color:#605a4d}.card{background:#fff;border:1px solid #dedbd3;border-radius:1rem;padding:1rem;margin:1rem 0}.layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:1rem;align-items:start}.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr));gap:.7rem}.fields label{margin:0}.paper{background:#fff;border:1px solid #dedbd3;border-radius:1rem;padding:clamp(.8rem,3vw,1.8rem);margin:1rem 0;min-width:0;overflow-wrap:anywhere}.paper h2{margin:.3rem 0 1rem}.paper h3{font-size:1.02rem;margin:1.3rem 0 .35rem}.paper p{margin:.25rem 0;white-space:pre-wrap}.sheet table{border-collapse:collapse;width:100%;font-size:.89rem}.sheet td,.sheet th{border-bottom:1px solid #dedbd3;text-align:left;padding:.36rem}.sheet th{font-weight:650}.sheet{overflow:auto}label{display:grid;gap:.28rem;margin:0 0 .75rem}input,select,textarea,button{font:inherit;color:inherit}input,select,textarea{width:100%;border:1px solid #b9b2a5;border-radius:.55rem;background:#fff;padding:.55rem}textarea{min-height:5rem;resize:vertical}input,select,button{min-height:44px}button{background:#fff;border:1px solid #b9b2a5;border-radius:.65rem;padding:.45rem .8rem;cursor:pointer}button[aria-pressed=true],button.primary{background:#254b36;color:#fff;border-color:#254b36}button:disabled{opacity:.55;cursor:default}.room{border-top:1px solid #dedbd3;padding-top:.75rem;margin-top:.75rem}.warn{color:#9b221e}.overline{font-size:.88rem;letter-spacing:.08em;font-weight:750;color:#254b36}.docTotals{font-variant-numeric:tabular-nums;font-weight:650}.full{grid-column:1/-1}[hidden]{display:none!important}:focus-visible{outline:3px solid #2463aa;outline-offset:2px}
+@media(max-width:760px){.layout{grid-template-columns:1fr}.shell{padding-inline:.75rem}}
+@media print{body{background:white}.top,#controls,#editPanel,#notices,h1,.actions,.previewLabel{display:none!important}.shell{padding:0;max-width:none}.layout{display:block}.paper{border:0;margin:0;padding:0;overflow:visible}.sheet{overflow:visible}.sheet thead{display:table-header-group}.sheet tr,.paper h3{break-inside:avoid}.paper h3{break-after:avoid}}
+</style></head><body><main class="shell">
+<header class="top"><strong>ROTA</strong><a id="financeLink" href="/grup-finans">Grup finansı</a><a id="importLink" href="/grup-excel">Otel ve tutar aktar</a><a href="/#operasyon-masasi">Operasyon masasına dön</a></header><h1>Grup belgeleri</h1>
+<section id="controls" class="card"><div class="fields"><label>Grup ara<input id="search" type="search" placeholder="Kod, grup adı veya geliş tarihi"></label><label>Grup<select id="group"><option value="">Önce bir grup seç</option></select></label></div>
+<div class="actions" aria-label="Belge seç"><button type="button" data-view="welcome" aria-pressed="true">Welcome Letter</button><button type="button" data-view="cover" aria-pressed="false">Grup kapağı</button><button type="button" data-view="rooming" aria-pressed="false">Rooming listesi</button><button type="button" data-view="delivery" aria-pressed="false">İletim takibi</button></div></section>
+<div id="notices"><p id="info" role="status"></p><p id="error" role="alert" class="warn"></p></div>
+<div id="workspace" class="layout" hidden><section id="editPanel" class="card"><h2 id="editTitle"></h2><div id="fields"></div><div class="actions"><button id="save" class="primary" type="button" disabled>Kaydet</button></div></section><section>
+<div class="actions"><span class="previewLabel muted">Belge önizlemesi</span><button id="print" type="button">Yazdır / PDF</button><button id="export" type="button" hidden>Rooming Excel</button></div>
+<article id="paper" class="paper"></article></section></div>
+</main><script>
+'use strict';
+/* DOCS_CLIENT */
+const $=id=>document.getElementById(id), f=$('fields'), paper=$('paper');
+let groups=[], doc=null, view=globalThis.rotaPrefs?.get('docType')||'welcome', language=globalThis.rotaPrefs?.get('docLang')||'es', sendKey=language, dirty=false, busy=false, loading=0;
+const emptyRoom=()=>({hotel:'',number:'',type:'',name:'',note:''});
+let liveRooms=null;
+function e(tag,txt,cls){const n=document.createElement(tag);if(txt!=null)n.textContent=txt;if(cls)n.className=cls;return n;}
+function note(s){$('info').textContent=s||'';}function fail(s){$('error').textContent=s||'';}
+function changed(){dirty=true;$('save').disabled=busy;note('Kaydedilmemiş değişiklik var.');renderPaper();}
+function input(label,target,key,{type='text',max=180,choices=null,parent=f,wide=false,refresh=false}={}){
+  const l=e('label',label,wide?'full':null),n=e(choices?'select':type==='area'?'textarea':'input');
+  if(choices)n.replaceChildren(...Object.entries(choices).map(([k,v])=>new Option(v,k)));
+  else{if(type!=='area')n.type=type;n.maxLength=max;if(type==='date')n.max='2099-12-31';}
+  n.value=target[key]??'';n.addEventListener('input',()=>{target[key]=n.value;changed();if(refresh)renderFields();});
+  l.append(n);parent.append(l);return n;
+}
+function selector(label,items,value,fn){
+  const l=e('label',label),n=e('select');n.replaceChildren(...Object.entries(items).map(([k,v])=>new Option(v,k)));n.value=value;n.onchange=()=>fn(n.value);l.append(n);f.append(l);return n;
+}
+function format(v,lang='tr'){return v?new Date(v+'T12:00:00Z').toLocaleDateString({es:'es-ES',en:'en-GB',tr:'tr-TR'}[lang],{timeZone:'Europe/Istanbul',day:'numeric',month:'short',year:'numeric'}):'—';}
+function table(headers,rows){
+  const sc=e('div',null,'sheet'),t=e('table'),head=e('thead'),h=e('tr'),b=e('tbody');
+  for(const name of headers){const th=e('th',name);th.scope='col';h.append(th);}
+  head.append(h);for(const r of rows){const tr=e('tr');for(const v of r)tr.append(e('td',v==null||v===''?'—':String(v)));b.append(tr);}
+  t.append(head,b);sc.append(t);return sc;
+}
+function part(title,txt){if(txt){paper.append(e('h3',title),e('p',txt));}}
+function lines(labelPairs){for(const [key,x] of labelPairs)if(x)paper.append(e('p',key+': '+x));}
+function renderPaper(){
+  if(!doc)return;const {group:g,form:x}=doc;paper.replaceChildren();paper.lang=view==='welcome'?language:'tr';
+  paper.append(e('div','ROTA', 'overline'));
+  if(view==='welcome'){
+    const l=docLanguages[language],v=x.letters[language];paper.append(e('h2',l.welcome),e('p',l.intro));
+    lines([[l.group,g.name],[l.dates,format(g.arrival,language)+' / '+format(g.departure,language)]]);
+    if(g.guide||x.contact.guidePhone||x.contact.emergency){paper.append(e('h3',l.contact));lines([[l.guide,g.guide],[l.phone,x.contact.guidePhone],[l.emergency,x.contact.emergency]]);}
+    part(l.arrival,v.arrival);
+    const hotels=g.route.filter(r=>r.hotel);
+    if(hotels.length||x.contact.hotelAddress||x.contact.hotelPhone){paper.append(e('h3',l.hotel));if(hotels.length)paper.append(table([l.hotel,l.in,l.exit],hotels.map(r=>[[r.city,r.hotel].filter(Boolean).join(' · '),format(r.from,language),format(r.to,language)])));lines([[l.address,x.contact.hotelAddress],[l.hotelPhone,x.contact.hotelPhone]]);}
+    part(l.tours,v.tours);part(l.out,v.out);part(l.notes,v.notes);
+  }else if(view==='cover'){
+    paper.append(e('h2','Grup kapağı · '+g.name));
+    lines([['Rehber',g.guide],['PAX',g.pax],['Acente',g.agency],['TIP + CITY TAX',x.cover.tipTax]]);
+    const centers=[...g.route.filter(r=>r.city||r.hotel),...g.region.filter(r=>!g.route.some(y=>y.city?.toLocaleLowerCase('tr')===r.city.toLocaleLowerCase('tr')&&y.from<=r.from&&(!y.to?y.from===r.from:y.to>=r.from)))].sort((a,b)=>(a.from||'9999').localeCompare(b.from||'9999'));
+    paper.append(e('h3','Tur programı · bölge girişleri'));
+    if(centers.length)paper.append(table(['Şehir','Otel','Giriş','Çıkış'],centers.map(r=>[r.city,r.hotel,format(r.from),format(r.to)])));
+    else paper.append(e('p','Grup kaydında otel veya bölge tarihi yok.'));
+    part('Restoranlar',[...g.restaurants.map(r=>[format(r.date),r.city,r.name].filter(Boolean).join(' · ')),x.cover.restaurants].filter(Boolean).join('\n'));
+    part('Mağazalar',x.cover.shops);part('Ek turlar ve iletişim',x.cover.extras);
+  }else if(view==='rooming'){
+    const rows=x.rooms.filter(r=>r.name.trim());
+    paper.append(e('h2','Rooming listesi'),e('p',g.name+' · '+format(g.arrival)+' / '+format(g.departure)),e('p',rows.length+' misafir'+(g.pax!=null?' / '+g.pax+' grup PAX':''),'docTotals'));
+    if(g.pax!=null&&rows.length!==g.pax)paper.append(e('p','Liste ile grup PAX sayısı farklı. Göndermeden önce kontrol et.','warn'));
+    if(rows.length)paper.append(table(['Otel','Oda no','Oda tipi','Misafir','Not'],rows.map(r=>[r.hotel,r.number,r.type,r.name,r.note])));else paper.append(e('p','Henüz misafir eklenmedi.'));
+  }else{
+    paper.append(e('h2','Manuel iletim özeti'),e('p',g.name));
+    paper.append(table(['Belge','Durum','Kime / kanal','Tarih'],Object.entries(docSendKeys).map(([k,label])=>{const r=x.deliveries[k];return [label,docSendStatus[r.status], [r.target,r.channel].filter(Boolean).join(' · '),format(r.date)];})));
+  }
+}
+function renderRoomRows(){
+  const out=liveRooms;if(!out)return;out.replaceChildren();
+  doc.form.rooms.forEach((room,i)=>{const block=e('div',null,'room'),box=e('div',null,'fields');block.append(e('h3','Misafir '+(i+1)),box);
+    input('Misafir adı',room,'name',{max:170,parent:box});input('Otel',room,'hotel',{max:160,parent:box});
+    input('Oda no',room,'number',{max:40,parent:box});input('Oda tipi',room,'type',{choices:{'':'Belirtilmedi',...docRoomTypes},parent:box});input('Not (isteğe bağlı)',room,'note',{max:300,parent:box,wide:true});
+    const remove=e('button','Satırı kaldır');remove.type='button';remove.setAttribute('aria-label','Misafir '+(i+1)+' satırını kaldır');remove.onclick=()=>{doc.form.rooms.splice(i,1);changed();renderRoomRows();};block.append(remove);out.append(block);
+  });
+}
+function renderFields(){
+  if(!doc)return;const x=doc.form;f.replaceChildren();liveRooms=null;
+  for(const b of document.querySelectorAll('[data-view]'))b.setAttribute('aria-pressed',String(b.dataset.view===view));
+  $('editTitle').textContent={welcome:'Welcome Letter',cover:'Grup kapağı',rooming:'Rooming listesi',delivery:'Manuel iletim takibi'}[view];
+  $('export').hidden=view!=='rooming';$('print').hidden=view==='delivery';
+  if(view==='welcome'){
+    selector('Belge dili',{es:'Español',en:'English',tr:'Türkçe'},language,v=>{language=v;renderFields();});
+    const cont=e('div',null,'fields');f.append(e('p','Başlıklar seçilen dilde çıkar. Aşağıdaki program notlarını o dilde yaz.','muted'),cont);
+    input('Rehber telefonu',x.contact,'guidePhone',{max:120,parent:cont});input('Acil durum irtibatı',x.contact,'emergency',{max:140,parent:cont});input('İlk otelin adresi',x.contact,'hotelAddress',{max:300,parent:cont});input('İlk otelin telefonu',x.contact,'hotelPhone',{max:120,parent:cont});
+    const rows=x.letters[language];
+    input('Varış ve buluşma',rows,'arrival',{type:'area',max:1200});input('Opsiyonel turlar',rows,'tours',{type:'area',max:1400});input('Dönüş transferi',rows,'out',{type:'area',max:1000});input('Ek bilgi',rows,'notes',{type:'area',max:1200});
+  }else if(view==='cover'){
+    f.append(e('p','Grup kodu, rehber, PAX ve kayıtlı bölge/otel tarihleri otomatik gelir. Örnek şablondaki kişi, fiyat ve telefonlar kopyalanmaz.','muted'));
+    input('Tip + city tax notu',x.cover,'tipTax',{max:160});input('Restoran ve yemek notları',x.cover,'restaurants',{type:'area',max:2200});input('Mağazalar',x.cover,'shops',{type:'area',max:1500});input('Ek turlar ve iletişim',x.cover,'extras',{type:'area',max:1500});
+  }else if(view==='rooming'){
+    f.append(e('p','Her misafir için bir satır kullan. Aynı odayı paylaşanlara aynı oda numarasını yaz. Pasaport veya kimlik numarası ekleme.','muted'));
+    const add=e('button','Misafir ekle');add.type='button';add.onclick=()=>{if(x.rooms.length>=250){fail('En fazla 250 misafir satırı.');return;}x.rooms.push(emptyRoom());changed();renderRoomRows();liveRooms.lastElementChild?.querySelector('input')?.focus();};
+    f.append(add);liveRooms=e('div');f.append(liveRooms);renderRoomRows();
+  }else{
+    f.append(e('p','Burada yalnızca kendin yaptığın iletimi kaydet. Rota e-posta veya mesaj göndermez.','muted'));
+    selector('İletimi izlenecek belge',docSendKeys,sendKey,k=>{sendKey=k;renderFields();});
+    const row=x.deliveries[sendKey];
+    input('İletim durumu',row,'status',{choices:docSendStatus});input('Kime iletildi',row,'target',{max:160});input('Kanal',row,'channel',{max:80});
+    input('İletim tarihi',row,'date',{type:'date',max:10});input('İletim notu',row,'note',{type:'area',max:300});
+  }
+  renderPaper();
+}
+async function call(q,init){const r=await fetch('/api/documents'+q,{cache:'no-store',...init}),b=await r.json();if(!r.ok)throw Error(b.error||'İşlem tamamlanamadı.');return b;}
+function chooseList(){
+  const query=$('search').value.trim().toLocaleLowerCase('tr'),value=doc?.group.id??Number($('group').value);
+  const list=groups.filter(g=>g.id===value||(g.name+' '+g.arrival).toLocaleLowerCase('tr').includes(query));
+  $('group').replaceChildren(new Option(list.length?'Grup seç':'Eşleşen grup yok',''),...list.map(g=>new Option(g.name+' · '+format(g.arrival),String(g.id))));
+  if(value&&list.some(g=>g.id===value))$('group').value=String(value);
+}
+async function openGroup(id){
+  const token=++loading;
+  if(!id){doc=null;dirty=false;$('workspace').hidden=true;note('');return;}
+  $('workspace').hidden=true;note('Grup belgeleri yükleniyor…');fail();
+  try{
+    const next=await call('?group='+encodeURIComponent(id));if(token!==loading)return;
+    doc=next;$('financeLink').href='/grup-finans?grup='+Number(id);$('importLink').href='/grup-excel?grup='+Number(id);dirty=false;$('save').disabled=true;
+    const u=new URL(location.href);u.searchParams.set('grup',String(id));history.replaceState(null,'',u);
+    $('workspace').hidden=false;note(next.updatedAt?'Son kayıt: '+new Date(next.updatedAt).toLocaleString('tr-TR',{timeZone:'Europe/Istanbul'}):'');
+    renderFields();
+  }catch(err){if(token===loading){note('');fail(err.message);}}
+}
+$('search').oninput=chooseList;
+$('group').onchange=()=>{
+  const value=$('group').value;
+  if(busy||(dirty&&!confirm('Kaydedilmemiş değişiklikler var. Grup değiştirilsin mi?'))){$('group').value=String(doc?.group.id??'');return;}
+  openGroup(value);
+};
+for(const b of document.querySelectorAll('[data-view]'))b.onclick=()=>{view=b.dataset.view;renderFields();};
+window.addEventListener('beforeunload',ev=>{if(dirty){ev.preventDefault();ev.returnValue='';}});
+$('save').onclick=async()=>{
+  if(!doc||busy||!dirty)return;
+  const form=docForm(doc.form);if(!form){fail('Misafir adı, oda tipi, alan sınırları ve manuel iletim tarihi/alıcı/kanal bilgilerini kontrol et.');return;}
+  busy=true;$('save').disabled=true;$('group').disabled=true;f.inert=true;fail();
+  try{
+    doc=await call('?group='+doc.group.id,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({form,revision:doc.revision})});
+    dirty=false;note('Kaydedildi. Hiçbir belge gönderilmedi.');renderFields();
+  }catch(err){fail(err.message);}
+  finally{busy=false;f.inert=false;$('group').disabled=false;$('save').disabled=!dirty;}
+};
+$('print').onclick=()=>{if(doc&&view!=='delivery')window.print();};
+$('export').onclick=()=>{
+  if(!doc)return;const rows=doc.form.rooms.filter(r=>r.name.trim());
+  const book=tiSimpleWorkbook([['Rooming',docRoomRows(doc.group,rows)]]);
+  const a=e('a'),url=URL.createObjectURL(book);
+  a.href=url;a.download='Rota-Rooming-'+doc.group.id+'.xlsx';a.click();setTimeout(()=>URL.revokeObjectURL(url),10000);
+};
+(async()=>{try{
+  const body=await call('');groups=body.groups;chooseList();
+  const id=Number(new URLSearchParams(location.search).get('grup'));if(id&&groups.some(x=>x.id===id)){$('group').value=String(id);await openGroup(id);}
+}catch(err){fail(err.message);}})();
+</script></body></html>
