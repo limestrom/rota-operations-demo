@@ -10,7 +10,7 @@ import {createContext,runInContext} from 'node:vm';
 const OWNER='test-owner-password-0123456789',pass=n=>'user-'+n+'-password-0123456789',port=41000+process.pid%8000,base='http://127.0.0.1:'+port,dir=mkdtempSync(join(tmpdir(),'rota-acc-'));
 let server,group,customer;
 const model=createContext({Intl,BigInt});
-runInContext(['docs-model','accounting-model'].map(f=>readFileSync(new URL('../worker/'+f+'.js',import.meta.url),'utf8')).join('\n')+'\nthis.m={accParse,accTotals,accTcmb,accConvert,accJournal,accProfit,accAging,accDiv}',model);
+runInContext(['docs-model','accounting-model','services-model'].map(f=>readFileSync(new URL('../worker/'+f+'.js',import.meta.url),'utf8')).join('\n')+'\nthis.m={accParse,accTotals,accTcmb,accConvert,accJournal,accProfit,accAging,accDiv,svcFromPlan,svcTotals,svcSummary,svcAdvance}',model);
 const m=model.m;
 const users={};
 async function login(user,password){const r=await fetch(base+'/giris',{method:'POST',redirect:'manual',headers:{Origin:base,'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams({user,password})});assert.equal(r.status,303);return r.headers.get('set-cookie').split(';')[0];}
@@ -127,4 +127,57 @@ test('group finance from the old JSON is included without opening the group',asy
   for(const n of [...ids,...[901,902,903,904,905,906]])db.prepare("INSERT OR REPLACE INTO rota_objects(k,value,etag) VALUES(?,?,'e')").run('rota-finance-v1/'+n+'.json',JSON.stringify(old(n)));db.close();
   let d,turns=0;do{d=await acc();turns++;}while(d.pending&&turns<9);
   assert.ok(turns>1&&!d.pending);assert.equal(d.entries.filter(e=>e.id.startsWith('legacy-')).length,ids.length+6);
+});
+
+const service=(extra={})=>({kind:'hotel',name:'Otel · DBL',supplier:'Satır Otel',date:'2026-12-03',basis:'unit',qty:20000,cost:5000,costCurrency:'USD',sale:0,saleCurrency:'USD',turnover:0,guidePaid:false,guide:'',status:'planned',note:'',sourceKey:'',...extra});
+const svcUrl=id=>'/api/group-services?group='+id;
+test('plan to rows: rooms by nights, contract price, no guessing, no duplicates',()=>{
+  const g={arrival:'2026-12-01',departure:'2026-12-04',pax:20,rooms:{double:9,single:2},guides:'Ayla, Can',plan:{
+    hotels:[{hotel:'Kıyı Oteli',checkIn:'2026-12-01',checkOut:'2026-12-03',status:'Onaylı'},{hotel:'İptal Otel',checkIn:'2026-12-01',checkOut:'2026-12-02',status:'İptal'}],flights:[{kind:'Geliş',flight:'A1',date:'2026-12-01'},{kind:'İç hat',flight:'B2',date:'2026-12-02'}],
+    days:[{type:'Restoran',title:'Vadi',date:'2026-12-02',meal:'Öğle yemeği'},{type:'Restoran',title:'Vadi',date:'2026-12-02',meal:'Akşam yemeği'},{type:'Müze',title:'Göreme',date:'2026-12-02'},{type:'Tur',title:'',date:'2026-12-02'}],optionalTours:[{linkId:'t1',name:'Balon',date:'2026-12-02',price:150,currency:'EUR',purchasers:['A','B']},{name:'Boş',purchasers:[]}]}};
+  const contracts=[{kind:'hotel',name:'KIYI OTELİ',currency:'EUR',singleRate:50,doubleRate:74,validFrom:'2026-01-01',validTo:'2026-12-31'},{kind:'restaurant',name:'Vadi',meal:'Öğle',currency:'EUR',price:24},{kind:'restaurant',name:'Vadi',meal:'Akşam',currency:'EUR',price:30},{kind:'restaurant',name:'Vadi',meal:'Akşam',currency:'EUR',price:35}];
+  const rows=m.svcFromPlan(g,contracts),by=n=>rows.find(r=>r.name===n);
+  assert.equal(rows.length,9);
+  assert.equal(by('Kıyı Oteli · DBL').qty,18000);assert.equal(by('Kıyı Oteli · DBL').cost,7400);assert.equal(by('Kıyı Oteli · SGL').cost,5000);assert.equal(by('Kıyı Oteli · DBL').status,'confirmed');
+  assert.equal(by('Vadi · Öğle yemeği').cost,2400);assert.equal(by('Vadi · Akşam yemeği').cost,0);
+  assert.equal(by('Balon').sale,15000);assert.equal(by('Balon').qty,2000);assert.equal(by('Ayla').qty,4000);
+  assert.equal(new Set(rows.map(r=>r.sourceKey)).size,rows.length);
+  assert.equal(m.svcFromPlan({...g,rooms:{}},[]).filter(r=>r.kind==='hotel').length,1);
+});
+test('rows: totals follow pax, stale and invalid saves are refused as a whole',async()=>{
+  assert.equal((await acc(null,svcUrl(group))).status,403);assert.equal((await guide(null,svcUrl(group))).status,403);
+  let d=await ops({save:[service(),service({kind:'package',name:'Paket',supplier:'',basis:'person',sale:30000,cost:999}),service({kind:'restaurant',name:'Yemek',supplier:'Satır Lokanta',basis:'person',cost:1000,guidePaid:true,guide:'Ayla'})],remove:[]},svcUrl(group));
+  assert.equal(d.status,200,d.error);assert.equal(d.rows.length,3);
+  const pax=d.group.pax,find=(x,n)=>x.rows.find(r=>r.name===n),hotel=find(d,'Otel · DBL'),meal=find(d,'Yemek');
+  assert.equal(m.svcTotals(hotel,pax).cost,100000);assert.equal(m.svcTotals(meal,pax).cost,pax*1000);assert.equal(find(d,'Paket').cost,0);
+  assert.equal(m.svcSummary(d.rows,pax,[],d.group.arrival).profit,pax*30000-pax*1000-100000);
+  assert.equal(m.svcAdvance(d.rows,pax)[0].minor,pax*1000);
+  d=await ops({save:[{...hotel,cost:6000}],remove:[]},svcUrl(group));assert.equal(find(d,'Otel · DBL').cost,6000);assert.equal(d.rows.length,3);
+  assert.equal((await owner({save:[{...hotel,cost:1},service({name:'Yeni'})],remove:[]},svcUrl(group))).status,409);
+  for(const bad of [{qty:0},{cost:-1},{cost:1.5},{name:''},{kind:'x'},{costCurrency:'XXX'},{date:'2026-13-01'}])assert.equal((await ops({save:[service({name:'İyi'}),service(bad)],remove:[]},svcUrl(group))).status,422,JSON.stringify(bad));
+  assert.equal((await ops(null,svcUrl(group))).rows.length,3);
+  const race=await Promise.all([7000,8000].map(cost=>ops({save:[{...find(d,'Otel · DBL'),cost}],remove:[]},svcUrl(group))));
+  assert.deepEqual(race.map(r=>r.status).sort(),[200,409]);
+  const now=find(await ops(null,svcUrl(group)),'Otel · DBL');await ops({save:[{...now,cost:5000}],remove:[]},svcUrl(group));
+});
+test('rows reach profit, the real invoice replaces the estimate, linked rows are locked',async()=>{
+  const cost=d=>m.accProfit(d,{groupId:group}).rows.filter(r=>r.part==='cost'&&(r.name==='Satır Otel')).reduce((a,r)=>a+r.minor,0),hotel=async()=>(await ops(null,svcUrl(group))).rows.find(r=>r.supplier==='Satır Otel');
+  let d=await acc();assert.equal(cost(d),100000);assert.ok(m.accProfit(d,{groupId:group}).pending>0);
+  const s=await hotel(),body={side:'vendor',partyName:'Satır Otel',serviceIds:[s.id],lines:[line(4800,{item:s.name,qty:20000,category:'hotel',account:'740'})]};
+  assert.equal((await acc({action:'invoice',invoice:invoice({...body,serviceIds:[s.id,'yok']})})).status,409);
+  d=await acc({action:'invoice',invoice:invoice(body)});assert.equal(d.status,200,d.error);const draft=get(d,d.saved);assert.equal(cost(d),100000);
+  assert.equal((await acc({action:'invoice',invoice:invoice(body)})).status,409);
+  const locked=await hotel();assert.equal(locked.costInvoice.no,draft.no);
+  assert.equal((await ops({save:[{...locked,cost:1}],remove:[]},svcUrl(group))).status,409);assert.equal((await ops({save:[],remove:[{id:locked.id,rev:locked.rev}]},svcUrl(group))).status,409);
+  assert.equal((await ops({save:[{...locked,note:'Not serbest'}],remove:[]},svcUrl(group))).status,200);
+  d=await acc({action:'status',id:draft.id,rev:draft.rev,status:'confirmed'});assert.equal(cost(d),96000);
+  d=await acc({action:'status',id:draft.id,rev:get(d,draft.id).rev,status:'cancelled',note:'x'});assert.equal(cost(d),100000);
+  const free=await hotel();assert.equal(free.costInvoice,null);
+  await ops({save:[{...free,status:'cancelled'}],remove:[]},svcUrl(group));assert.equal(cost(await acc()),0);
+  const off=await hotel();await ops({save:[{...off,status:'payable'}],remove:[]},svcUrl(group));assert.equal(cost(await acc()),100000);
+  const last=await hotel();assert.equal((await ops({save:[],remove:[{id:last.id,rev:last.rev}]},svcUrl(group))).status,200);
+});
+test('a group with money rows cannot be deleted for good',async()=>{
+  const {revision}=await owner(null,'/api/groups');
+  assert.equal((await owner({action:'delete',ids:[group],revision},'/api/groups/bulk')).status,409);
 });

@@ -11,7 +11,7 @@ const accNumber=prefix=>[['INSERT INTO rota_acc_counters(k,n) VALUES(?,1) ON CON
 const accKey=name=>name.trim().replace(/\s+/g,' ').toLocaleUpperCase('tr-TR');
 
 async function accLoad(env){
-  const db=env.DB,[parties,invoices,lines,payments,allocations,credits,rates,settings,entries,shared]=await Promise.all([
+  const db=env.DB,[parties,invoices,lines,payments,allocations,credits,rates,settings,entries,services,shared]=await Promise.all([
     db.all('SELECT * FROM rota_acc_parties ORDER BY name_key'),
     db.all('SELECT i.*, p.name AS party_name, '+accOpenSql+' AS open_minor, '+accSum('rota_acc_credits',"x.invoice_id = i.id AND x.status = 'confirmed' AND x.kind = 'credit'")+' AS credited, '+accSum('rota_acc_credits',"x.invoice_id = i.id AND x.status = 'confirmed' AND x.kind = 'writeoff'")+' AS written_off, '+accSum('rota_acc_allocations','x.invoice_id = i.id AND x.void_at IS NULL')+' AS allocated FROM rota_acc_invoices i JOIN rota_acc_parties p ON p.id = i.party_id ORDER BY i.date DESC, i.no DESC'),
     db.all('SELECT * FROM rota_acc_lines ORDER BY invoice_id, pos'),
@@ -21,8 +21,10 @@ async function accLoad(env){
     db.all('SELECT date,currency,try_rate,source FROM rota_acc_rates ORDER BY date DESC, currency'),
     db.all('SELECT k,v FROM rota_acc_settings'),
     db.all('SELECT id,group_id,kind,category,stage,item,date,currency,minor,digits FROM rota_fin_entries WHERE void_id IS NULL'),
+    svcLoad(db),
     loadSharedState(env)
   ]);
+  const groupOf=new Map(shared.groups.map(g=>[Number(g.id),g]));
   const byInvoice=Map.groupBy?Map.groupBy(lines,l=>l.invoice_id):lines.reduce((m,l)=>(m.has(l.invoice_id)?m.get(l.invoice_id).push(l):m.set(l.invoice_id,[l]),m),new Map());
   return {
     parties:parties.map(p=>({id:p.id,side:p.side,name:p.name,category:p.category,taxNo:p.tax_no,contact:p.contact,termDays:p.term_days,note:p.note})),
@@ -34,6 +36,7 @@ async function accLoad(env){
     rates:rates.map(r=>({date:r.date,currency:r.currency,rate:r.try_rate,source:r.source})),
     settings:{writeoffLimit:Number(settings.find(s=>s.k==='writeoffLimit')?.v??5000)},
     entries:entries.map(e=>({id:e.id,groupId:e.group_id,kind:e.kind,category:e.category,stage:e.stage,item:e.item,date:e.date,currency:e.currency,minor:e.minor,digits:e.digits})),
+    services:services.map(s=>{const g=groupOf.get(s.groupId),t=svcTotals(s,g?.pax);return {id:s.id,groupId:s.groupId,kind:s.kind,name:s.name,supplier:s.supplier,date:s.date,arrival:docDate(g?.arrival),qty:t.qty,cost:s.cost,costCurrency:s.costCurrency,costTotal:t.cost,sale:s.sale,saleCurrency:s.saleCurrency,saleTotal:t.sale,status:s.status,costInvoice:s.costInvoice,saleInvoice:s.saleInvoice};}),
     groups:shared.groups.filter(g=>!g.sheetInactive&&Number.isSafeInteger(Number(g.id))).map(g=>({...finGroup(g),id:Number(g.id),agency:docText(g.agency),
       optional:(g.operationalPlan?.optionalTours||[]).filter(t=>t?.name&&Number(t.price)>0&&t.purchasers?.length).map(t=>({name:docText(t.name),date:docDate(t.date),price:Number(t.price),currency:String(t.currency||'').toUpperCase(),count:t.purchasers.length}))}))
   };
@@ -109,6 +112,9 @@ async function accountingRequest(request,env,url,user,identity){
         if(!e||e.group_id!==groupId||(e.kind==='income')!==(v.side==='customer'))return problem('Finans kalemi bu faturaya bağlanamaz.');
         if(await db.get('SELECT 1 AS ok FROM rota_fin_settlements WHERE entry_id = ? AND void_id IS NULL',[entryId]))return problem('Bu kalemde tahsilat/ödeme kaydı var. Önce Grup Finansı ekranından geri al.');
       }
+      const serviceIds=old?[]:[...new Set(Array.isArray(a.invoice.serviceIds)?a.invoice.serviceIds.map(String):[])],link=v.side==='vendor'?'cost_invoice_id':'sale_invoice_id';
+      if(serviceIds.length>200||serviceIds.length&&groupId===null)return problem('Grup satırları bu faturaya bağlanamaz.');
+      if(old&&old.group_id!==groupId&&await db.get('SELECT 1 AS ok FROM rota_grp_services WHERE cost_invoice_id = ?1 OR sale_invoice_id = ?1',[old.id]))return problem('Grup satırlarından açılan faturanın grubu değiştirilemez.');
       const key=old?.id||id,rev=crypto.randomUUID(),prefix=(v.side==='customer'?'INV':'BIL')+v.date.slice(2,4)+'-',[count,no]=accNumber(prefix),party='(SELECT id FROM rota_acc_parties WHERE side = ? AND name_key = ?)';
       const common=[v.side,accKey(name),groupId,v.externalNo,v.date,v.due,v.currency,v.digits,v.taxMode,v.taxBp,v.taxNote,v.subtotal,v.tax,v.total,v.note];
       list=[['INSERT OR IGNORE INTO rota_acc_parties(id,side,name,name_key) VALUES(?,?,?,?)',[crypto.randomUUID(),v.side,name,accKey(name)]],
@@ -116,6 +122,8 @@ async function accountingRequest(request,env,url,user,identity){
           accGuard('EXISTS (SELECT 1 FROM rota_acc_invoices WHERE id = ? AND rev = ?)',[key,rev]),['DELETE FROM rota_acc_lines WHERE invoice_id = ?',[key]]]
         :[count,["INSERT INTO rota_acc_invoices(id,no,rev,side,entry_id,status,actor,created_at,party_id,group_id,external_no,date,due,currency,digits,tax_mode,tax_bp,tax_note,subtotal,tax,total,note) SELECT ?,"+no+",?,?,?,'draft',?,?,"+party+",?,?,?,?,?,?,?,?,?,?,?,?,?",[key,prefix,prefix,rev,v.side,entryId,actor,now,...common]]]),
         ["INSERT INTO rota_acc_lines(invoice_id,pos,item,category,account,qty,price,discount_bp,total) SELECT ?,json_extract(value,'$.pos'),json_extract(value,'$.item'),json_extract(value,'$.category'),json_extract(value,'$.account'),json_extract(value,'$.qty'),json_extract(value,'$.price'),json_extract(value,'$.discount'),json_extract(value,'$.total') FROM json_each(?)",[key,JSON.stringify(v.lines)]],
+        ...(serviceIds.length?[['UPDATE rota_grp_services SET '+link+'=?1,rev=?1 WHERE group_id = ?2 AND id IN (SELECT value FROM json_each(?3)) AND ('+link+" IS NULL OR "+link+" IN (SELECT id FROM rota_acc_invoices WHERE status = 'cancelled'))",[key,groupId,JSON.stringify(serviceIds)]],
+          accGuard('(SELECT COUNT(*) FROM rota_grp_services WHERE '+link+' = ?) = ?',[key,serviceIds.length])]:[]),
         log((old?'Taslak güncellendi · ':'Taslak açıldı · ')+name+' · '+gxShowMoney({currency:v.currency,digits:v.digits,minor:v.total}),key,groupId,'rota_acc_invoices')];
       failed=await commit(list);return failed||await view({saved:key});
     }else if(action==='status'){

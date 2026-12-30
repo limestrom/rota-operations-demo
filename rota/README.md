@@ -47,6 +47,15 @@ Workers ve D1 kullanılır. Yapılandırma örneği gerçek bir yayına bağlanm
 
 Eski `ROTA_DEMO_USERS` listesi çalışmaya devam eder; o hesapların şifresi yalnız sunucu ayarından değişir.
 
+## Grup maliyet ve satışı
+
+Grup sayfasının altındaki **Maliyet ve satış** bölümü:
+
+- **Plandan getir:** Otel (oda × gece), restoran, müze, tur, transfer, iç hat uçuşu, mağaza, opsiyonel tur ve rehber için satır açar. İkinci kullanımda yalnız yenileri ekler. Kontratta tek bir fiyat eşleşirse o gelir; otel kontrat fiyatı oda ve gece başı kabul edilir.
+- **Hesap:** Kişi başı, grup başı veya adet. Kişi sayısı değişince toplam da değişir.
+- **Rehber öder:** İşaretli satırlar rehber avansında toplanır, Excel’de ayrı sayfadır.
+- **Faturala:** Satırlardan cari bazında taslak fatura açılır. Fatura onaylanınca tahmini tutarın yerine geçer; bağlı satır kilitlenir.
+
 ## Muhasebe
 
 - **Faturalar:** Satış ve tedarikçi faturası; taslak, onay, iptal. Vergi dahil/hariç, satır indirimi, hesap kodu.

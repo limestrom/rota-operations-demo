@@ -118,6 +118,13 @@
         <section class="card editor-card ops-panel" data-ops-panel="optionalTours" hidden><div class="ops-head"><div><h2>Önceden satılan opsiyonel turlar</h2><p>Tur bazında satış tarihini, tutarı ve satın alan misafirleri kaydet.</p></div><button class="btn" type="button" data-plan-add="optionalTours">＋ Tur satışı ekle</button></div><div class="ops-list" data-plan-list="optionalTours"></div><p class="ops-meta ge-plan-totals" id="geSalesTotal" hidden></p></section>
 
       </section>
+      <section id="serviceArea" class="card editor-card svc" hidden aria-label="Maliyet ve satış">
+        <div class="ops-head"><div><h2>Maliyet ve satış</h2><p>Birim fiyatı yaz; toplam, grubun kişi sayısından hesaplanır. Buradaki maliyetler Muhasebe’deki kâr/zarara kendiliğinden geçer.</p></div>
+        <div class="svc-actions"><button class="btn" type="button" id="svcPlan">Plandan getir</button><button class="btn" type="button" id="svcPackage">＋ Tur paketi satışı</button><button class="btn" type="button" id="svcAdd">＋ Satır ekle</button><button class="btn" type="button" id="svcExcel">Excel</button><button class="btn" type="button" id="svcInvoice">Faturala</button><button class="btn primary" type="button" id="svcSave" disabled>Maliyeti kaydet</button></div></div>
+        <p class="message" id="svcMessage" role="status" aria-live="polite"></p><div id="svcTotals" class="svc-totals"></div>
+        <div class="svc-under"><label>Toplamlar <select id="svcBase" aria-label="Toplam para birimi"><option>USD</option><option>EUR</option><option>TRY</option></select></label><span id="svcAdvance" hidden></span><span id="svcMissing" class="svc-neg" hidden></span></div>
+        <div id="svcFilter" class="svc-filter" aria-label="Türe göre süz"></div><div id="svcBody"></div>
+      </section>
       <section id="printProgramDoc" hidden aria-label="Tur programı PDF çıktısı"></section>
       <datalist id="agencies"></datalist><datalist id="branches"></datalist><datalist id="markets"></datalist><datalist id="countries"></datalist><datalist id="responsibles"></datalist><datalist id="guideOptions"></datalist>
       <datalist id="operationTypes"><option value="Turkey"><option value="Incoming"><option value="Outgoing"><option value="Domestic"><option value="MICE"></datalist>
@@ -245,7 +252,7 @@
     const differences=Object.entries(editing?.sheetConflicts||{}).map(([key,value])=>(sheetLabels[key]||key)+': '+(value||'—'));
     $('sheetConflictNote').textContent=differences.length?'Elle girilen değerler korundu. Sheets’teki değerler: '+differences.join(' · '):'';
     $('sheetConflictNote').hidden=!differences.length;
-    dirty=false;planDirty=false;operationPlan=editing?.operationalPlan?JSON.parse(JSON.stringify(editing.operationalPlan)):{hotels:[],flights:[],days:[],optionalTours:[]};$('operationsArea').hidden=!editing;renderOperationalPlan();switchPlanTab(gwParams.get('plan')==='days'?'days':'hotels',false);updateCountries();refreshEditor();
+    dirty=false;planDirty=false;operationPlan=editing?.operationalPlan?JSON.parse(JSON.stringify(editing.operationalPlan)):{hotels:[],flights:[],days:[],optionalTours:[]};$('operationsArea').hidden=!editing;renderOperationalPlan();switchPlanTab(gwParams.get('plan')==='days'?'days':'hotels',false);updateCountries();refreshEditor();svcOpen(editing);
   }
   function formGroup(){
     const form=$('groupForm'),data=Object.fromEntries(new FormData(form)),paxBreakdown=counts(form.elements,paxKeys);
@@ -268,7 +275,7 @@
       operationPlan=planDirty?plan:JSON.parse(JSON.stringify(editing.operationalPlan||{hotels:[],flights:[],days:[],optionalTours:[]}));
       renderOperationalPlan();
       $('formTrail').textContent=editing.name;$('formLead').textContent=editing.displayName||'';$('formLead').hidden=!editing.displayName;
-      message.textContent='Grup kaydedildi';geUpdateConflictLink('group',false);
+      message.textContent='Grup kaydedildi';svcGroupChanged();geUpdateConflictLink('group',false);
     }catch(error){
       message.className='message error';message.textContent=geErrorText(error);
       geConflict(error);
@@ -298,6 +305,7 @@
   function localDate(date){const offset=date.getTimezoneOffset()*60000;return new Date(date-offset).toISOString().slice(0,10)}
   function datePreset(kind){const now=new Date(gwToday()+'T12:00:00');selectedMonth=gwToday().slice(0,7);renderMonths();if(kind==='today')$('from').value=$('to').value=localDate(now);else{const first=new Date(now.getFullYear(),now.getMonth(),1),last=new Date(now.getFullYear(),now.getMonth()+1,0);$('from').value=localDate(first);$('to').value=localDate(last)}page=1;renderList();toast(kind==='today'?'Bugünün gelişleri gösteriliyor.':'Bu ayın gelişleri gösteriliyor.')}
   /* GROUPS_OPERATIONS_CLIENT */
+  /* GROUPS_SERVICES_CLIENT */
   selectedMonth=gwParams.has('ay')?gwMonth(gwParams.get('ay')):(globalThis.rotaPrefs?.month(gwToday().slice(0,7),globalThis.rotaPrefs.get('groupMonth'))??gwToday().slice(0,7));loadListState();
   $('shortcutHelp').onclick=()=>$('shortcutsDialog').showModal();document.querySelector('[data-close-shortcuts]').onclick=()=>$('shortcutsDialog').close();
   $('q').oninput=()=>{page=1;selected.clear();renderList()};
@@ -339,11 +347,11 @@
   $('groupForm').onsubmit=submitForm;$('groupForm').addEventListener('input',event=>{dirty=true;const e=$('groupForm').elements;if(event.target===e.market)updateCountries();$('formMessage').className='message';$('formMessage').textContent='Grup değiştirildi';refreshEditor()});$('groupForm').addEventListener('invalid',event=>{const section=event.target.closest('details');if(section)section.open=true},true);$('groupForm').elements.parentId.onchange=event=>{if(event.target.value)$('groupForm').elements.isMain.checked=false;refreshEditor()};$('groupForm').elements.isMain.onchange=event=>{if(event.target.checked)$('groupForm').elements.parentId.value='';refreshEditor()};$('formArchive').onclick=()=>formBulk(editing?.archived?'unarchive':'archive');$('formDelete').onclick=async()=>{if(editing&&await askConfirm('Grubu kalıcı olarak sil',editing.name+' kaydı kalıcı olarak silinecek. Bu işlem geri alınamaz.','Kalıcı sil'))formBulk('delete')};
   if(typeof routeScope!=='undefined')routeScope.guard=async ()=>{
     if(geSaving||gwSaving)return false;
-    if((dirty||planDirty||gwPlanDirty)&&!await askConfirm('Kaydedilmemiş değişiklikler','Bu sayfadan ayrılırsan yaptığın değişiklikler kaybolacak.','Sayfadan ayrıl'))return false;
-    dirty=false;planDirty=false;gwPlanDirty=false;saveListState();return true;
+    if((dirty||planDirty||gwPlanDirty||svc.dirty)&&!await askConfirm('Kaydedilmemiş değişiklikler','Bu sayfadan ayrılırsan yaptığın değişiklikler kaybolacak.','Sayfadan ayrıl'))return false;
+    dirty=false;planDirty=false;gwPlanDirty=false;svc.dirty=false;saveListState();return true;
   };
-  document.addEventListener('click',async event=>{if(event.defaultPrevented||event.button!==0||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;const link=event.target.closest('a[href]');if(!link||link.target==='_blank'||(typeof routeScope!=='undefined'&&!link.hash&&['/','/operasyon','/gruplar','/bolge-girisi','/transferler','/arac','/kontratlar','/ayarlar','/is-takibi'].includes(link.pathname))||(!dirty&&!planDirty&&!gwPlanDirty)||link.origin!==location.origin)return;event.preventDefault();if(await askConfirm('Kaydedilmemiş değişiklikler','Bu sayfadan ayrılırsan yaptığın değişiklikler kaybolacak.','Sayfadan ayrıl')){dirty=false;planDirty=false;gwPlanDirty=false;location.href=link.href}});window.addEventListener('beforeunload',event=>{saveListState();if(dirty||planDirty||gwPlanDirty){event.preventDefault();event.returnValue=''}});let scrollTimer;window.addEventListener('scroll',()=>{clearTimeout(scrollTimer);scrollTimer=setTimeout(saveListState,120)},{passive:true});
-  document.addEventListener('keydown',event=>{const typing=/^(INPUT|TEXTAREA|SELECT)$/.test(event.target.tagName),key=event.key.toLowerCase();if((event.ctrlKey||event.metaKey)&&key==='s'){if(!$('formPage').hidden){event.preventDefault();if(!geSaving){if(dirty||!editing)$('groupForm').requestSubmit($('saveGroup'));else if(planDirty)saveOperationalPlan()}}return}if(typing||$('gwDossier').open||event.ctrlKey||event.metaKey||event.altKey)return;if(event.key==='?'&&!$('shortcutsDialog').open){event.preventDefault();$('shortcutsDialog').showModal()}else if(key==='n'&&!$('listPage').hidden){location.href='/gruplar/yeni'}else if(key==='e'&&!$('listPage').hidden){exportRows()}else if(event.key==='/'){event.preventDefault();$('q').focus()}});
+  document.addEventListener('click',async event=>{if(event.defaultPrevented||event.button!==0||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;const link=event.target.closest('a[href]');if(!link||link.target==='_blank'||(typeof routeScope!=='undefined'&&!link.hash&&['/','/operasyon','/gruplar','/bolge-girisi','/transferler','/arac','/kontratlar','/ayarlar','/is-takibi'].includes(link.pathname))||(!dirty&&!planDirty&&!gwPlanDirty&&!svc.dirty)||link.origin!==location.origin)return;event.preventDefault();if(await askConfirm('Kaydedilmemiş değişiklikler','Bu sayfadan ayrılırsan yaptığın değişiklikler kaybolacak.','Sayfadan ayrıl')){dirty=false;planDirty=false;gwPlanDirty=false;svc.dirty=false;location.href=link.href}});window.addEventListener('beforeunload',event=>{saveListState();if(dirty||planDirty||gwPlanDirty){event.preventDefault();event.returnValue=''}});let scrollTimer;window.addEventListener('scroll',()=>{clearTimeout(scrollTimer);scrollTimer=setTimeout(saveListState,120)},{passive:true});
+  document.addEventListener('keydown',event=>{const typing=/^(INPUT|TEXTAREA|SELECT)$/.test(event.target.tagName),key=event.key.toLowerCase();if((event.ctrlKey||event.metaKey)&&key==='s'){if(!$('formPage').hidden){event.preventDefault();if(!geSaving){if(dirty||!editing)$('groupForm').requestSubmit($('saveGroup'));else if(planDirty)saveOperationalPlan();else if(svc.dirty)svcSaveAll()}}return}if(typing||$('gwDossier').open||event.ctrlKey||event.metaKey||event.altKey)return;if(event.key==='?'&&!$('shortcutsDialog').open){event.preventDefault();$('shortcutsDialog').showModal()}else if(key==='n'&&!$('listPage').hidden){location.href='/gruplar/yeni'}else if(key==='e'&&!$('listPage').hidden){exportRows()}else if(event.key==='/'){event.preventDefault();$('q').focus()}});
   const programRequest=/^\/gruplar\/?$/.test(location.pathname)?api('/api/monthly-program').catch(()=>null):null;
   const initialGroups=load().then(()=>{if(programRequest)loadGwProgram(programRequest)});
   Promise.all([initialGroups,api('/api/account').catch(()=>({}))]).then(([,account])=>{const name=account.displayName||'Rota kullanıcısı';$('accountName').textContent=name;const e=$('groupForm').elements;if(!$('formPage').hidden&&!editing&&!dirty&&account.displayName){e.responsible.value=account.displayName;datalist('responsibles',[account.displayName,...(state.options.responsibles||[])])}}).catch(error=>{toast(error.message);gwRenderLoadError(error);});

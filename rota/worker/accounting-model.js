@@ -82,8 +82,19 @@ function accProfit(data,scope={},to='USD'){
     if(e.stage!=='actual'||linked.has(e.id)||!hit(e.groupId,e.date))continue;
     add(e.kind==='income'?'sale':'cost',{no:'—',name:'Grup finansı',item:e.item,category:e.kind==='staff'?'guide':'other',groupId:e.groupId,entryId:e.id,date:e.date,currency:e.currency,digits:e.digits,minor:e.minor,state:'Finans kalemi'});
   }
+  // Group rows are estimates: the confirmed invoice made from them takes their place.
+  let pending=0,pendingMissing=0;
+  for(const s of data.services||[]){
+    const date=s.date||s.arrival;if(!date||!hit(s.groupId,date))continue;
+    const row={no:'—',name:s.supplier||(s.kind==='commission'?s.name:''),item:s.name,category:s.kind,groupId:s.groupId,date,state:'Grup maliyeti'};
+    if(s.costTotal&&s.costInvoice?.status!=='confirmed')add('cost',{...row,currency:s.costCurrency,digits:accDigits(s.costCurrency),minor:s.costTotal});
+    if(s.saleTotal&&s.saleInvoice?.status!=='confirmed'){
+      if(s.kind==='commission')add('commission',{...row,state:'Mağaza satırı',currency:s.saleCurrency,digits:accDigits(s.saleCurrency),minor:s.saleTotal});
+      else{const c=accConvert(data.rates,s.saleTotal,s.saleCurrency,date,to).minor;if(c===null)pendingMissing++;else pending+=c;}
+    }
+  }
   const total=part=>rows.filter(r=>r.part===part).reduce((a,r)=>a+(r.base??0),0),sale=total('sale'),cost=total('cost'),commission=total('commission');
-  return {rows,sale,cost,commission,profit:sale+commission-cost,missing:rows.filter(r=>r.base===null).length};
+  return {rows,sale,cost,commission,profit:sale+commission-cost,pending,missing:rows.filter(r=>r.base===null).length+pendingMissing};
 }
 function accAging(invoices,side,today){
   const result=new Map();

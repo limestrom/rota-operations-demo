@@ -3,7 +3,7 @@ const operationHistorySources={
     if(!env.DB)return [];
     const rows=await env.DB.all('SELECT area,group_id,event,actor,at FROM rota_audit ORDER BY seq DESC LIMIT 1000');
     const names=new Map((await loadSharedState(env)).groups.map(g=>[Number(g.id),g.name]));
-    return rows.map(r=>historyRow(r.at,names.get(r.group_id)||'',r.event,r.actor,{finance:'Grup finansı',accounting:'Muhasebe',team:'Ekip ve roller',account:'Giriş hesapları'}[r.area]||''));
+    return rows.map(r=>historyRow(r.at,names.get(r.group_id)||'',r.event,r.actor,{finance:'Grup finansı',accounting:'Muhasebe',services:'Grup maliyetleri',team:'Ekip ve roller',account:'Giriş hesapları'}[r.area]||''));
   }},
   transfer:{label:'Transfer geçmişi',href:'/#gece-transferleri',key:'rota-transfers-v1.json', rows(value){
     if(Array.isArray(value))return []; // Legacy transfer list has no history.

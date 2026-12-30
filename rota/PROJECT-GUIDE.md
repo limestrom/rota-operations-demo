@@ -15,6 +15,7 @@ Bu paket güncel Rota uygulamasından türetilen **kurgusal ve bağımsız** dem
 | Ayarlar ve diller | `worker/settings-workspace.js`, `worker/device-preferences.js`, `worker/interface-messages.json` |
 | Giriş, oturum ve hesaplar | `standalone/gate.mjs`, `standalone/auth.mjs`, `standalone/passwords.mjs`, `standalone/login-pages.mjs` |
 | Veritabanı tabloları | `migrations/*.sql`, `standalone/database.mjs` |
+| Grup maliyet ve satışı | `worker/services-model.js`, `worker/services-api.js`, `worker/services-ui.js` |
 | Muhasebe | `worker/accounting-model.js` (kurallar), `worker/accounting-api.js`, `worker/accounting.html` |
 | Grup finansı | `worker/finance-*.js`, `worker/finance.html` |
 | Yerel ve çevrimiçi çalışma | `standalone/local.mjs`, `standalone/cloudflare.mjs`, `standalone/storage.mjs` |
@@ -31,6 +32,7 @@ Giriş ve deneme sınırı `standalone/auth.mjs`, güvenlik başlıkları `stand
 - `rota_fin_*`: grup finansı. Her kalem ayrı satırdır. Eski JSON finans kaydı, grup ilk açıldığında bir kez kopyalanır; eskisi silinmez.
 - `rota_accounts`, `rota_sessions`: kişisel giriş. `rota_audit`: finans, ekip ve hesap değişiklikleri.
 
+- `rota_grp_services`: grup maliyet ve satış satırları.
 - `rota_acc_*`: muhasebe. Açık bakiye ve cüzdan saklanmaz, her okumada belgelerden hesaplanır. `rota_acc_guard` bir kuralın bozulduğu işlemi bütünüyle geri aldırır.
 
 Yeni tablo için `migrations/` altına sıradaki numarayla dosya ekle; yayınlanmış bir dosyayı değiştirme. Komutlar `IF NOT EXISTS` kullanmalı, çünkü yerel sunucu her açılışta hepsini çalıştırır. Yazma ile geçmiş satırı aynı `batch` içinde olmalı.

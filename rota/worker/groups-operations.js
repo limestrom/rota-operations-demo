@@ -170,7 +170,7 @@ async function saveOperationalPlan(){
   try{
     const result=await api('/api/groups/'+editing.id+'/operations',{method:'PUT',body:JSON.stringify({revision:state.revision,plan,base:gePlanBase})});
     operationPlan=result.plan;gePlanBase=gePlanSnapshot(result.plan);editing.operationalPlan=result.plan;state.revision=result.revision;planDirty=false;planEditedLinks={};renderOperationalPlan();
-    message.textContent='Plan kaydedildi';geUpdateConflictLink('plan',false);toast('Plan kaydedildi.');
+    message.textContent='Plan kaydedildi';geUpdateConflictLink('plan',false);toast('Plan kaydedildi.');svcGroupChanged();
   }catch(error){message.textContent=geErrorText(error);message.className='message error';geConflict(error,'plan')}finally{geSetSaving(false)}
 }
 function initOperationalPlan(){

@@ -224,6 +224,7 @@ export default {async fetch(request,env){
     url.pathname='/gruplar';url.searchParams.delete('view');url.searchParams.delete('klasik');return Response.redirect(url,302);
   }
   if((url.pathname==='/gruplar'||url.pathname==='/gruplar/'||url.pathname==='/gruplar/yeni'||/^\/gruplar\/\d+$/.test(url.pathname))&&request.method==='GET')return rotaUnifiedView(GROUPS_HTML,url,identity);
+  if(url.pathname==='/api/group-services')return servicesRequest(request,env,url,user,identity);
   if(url.pathname==='/api/rota-personal-tools')return rotaPersonalTools(request,env,url,user,identity);
   if(url.pathname==='/operasyon-asistani'&&request.method==='GET')return rotaUnifiedView(ASSISTANT_HTML,url,identity);
   if(url.pathname==='/api/rota-assistant')return rotaAssistantRequest(request,env,url,user,identity);

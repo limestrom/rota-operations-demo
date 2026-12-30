@@ -250,6 +250,7 @@ async function groupsRequest(request,env,url,user,identity){
         while(changed){changed=false;for(const item of state.groups)if(cascade.has(Number(item.parentId))&&!cascade.has(Number(item.id))){cascade.add(Number(item.id));changed=true;}}
         const deleting=state.groups.filter(item=>cascade.has(Number(item.id)));
         if(deleting.some(item=>item.manual!==true))return groupReply({error:'Sheets veya eski operasyon kaynağından gelen gruplar kalıcı silinemez; arşivleyebilirsin.'},409);
+        if(await svcBlocksDelete(env,[...cascade]))return groupReply({error:'Maliyet satırı, finans kaydı veya faturası olan grup kalıcı silinemez; arşivleyebilirsin.'},409);
         state.groups=state.groups.filter(item=>!cascade.has(Number(item.id)));
       }else{
         const archived=action==='archive';
